@@ -1,0 +1,21 @@
+{
+  "name": "osteopathie-stockdorf",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "bilder": "node scripts/bilder.mjs",
+    "vorschau": "node build.mjs && npx --yes serve dist -l 4420",
+    "pruefen": "node scripts/pruefen.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "sharp": "^0.35.5"
+  },
+  "private": true
+}

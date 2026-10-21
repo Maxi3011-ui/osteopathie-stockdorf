@@ -1,0 +1,8 @@
+# Alte Jimdo-Adressen
+/about            /impressum/      301
+/about/           /impressum/      301
+/j/privacy        /datenschutz/    301
+/j/*              /                301
+/app/*            /                301
+/login            /                301
+/index.html       /                301

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{titel}}</title>
+<meta name="description" content="{{beschreibung}}">
+<meta name="robots" content="{{robots}}">
+<link rel="canonical" href="{{canonical}}">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f191c" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Osteopathie und Physiotherapie im Würmtal">
+<meta property="og:title" content="{{titel}}">
+<meta property="og:description" content="{{beschreibung}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="https://www.osteopathie-stockdorf.de/assets/img/vorschau-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Petra Bruch und Anja Wiehl zwischen Bäumen an der Würm">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+{{vorladen}}<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{{jsonld}}</script>
+</head>
+<body class="{{koerperklasse}}">
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf">
+  <div class="kopf__innen">
+    <a class="marke" href="/">
+      <span class="marke__name">Osteopathie &amp; Physiotherapie</span>
+      <span class="marke__ort">an der Würm in Stockdorf</span>
+    </a>
+    <a class="kopf__anruf" href="tel:+498942759875" aria-label="089 42759875 anrufen">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>
+      <span class="kopf__nummer">089 42759875</span>
+    </a>
+    <button class="kopf__menue" type="button" aria-expanded="false" aria-controls="hauptmenue">
+      <svg class="kopf__menue-symbol" aria-hidden="true" viewBox="0 0 18 18" width="18" height="18"><path class="auf" d="M2 6h14M2 12h14"/><path class="zu" d="M4 4l10 10M14 4L4 14"/></svg>
+      <span class="kopf__menue-text">Menü</span>
+    </button>
+    <nav class="nav" id="hauptmenue" aria-label="Hauptmenü">
+      <ul>{{nav}}</ul>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt">
+{{inhalt}}
+</main>
+
+<footer class="fuss">
+  <div class="fuss__innen">
+    <div class="fuss__praxis">
+      <p class="fuss__name">Praxis für Osteopathie und Physiotherapie</p>
+      <p>Petra Bruch &amp; Anja Wiehl</p>
+      <address>Grubmühl 22<br>82131 Stockdorf</address>
+    </div>
+    <div class="fuss__kontakt">
+      <p><a href="tel:+498942759875">089 42759875</a></p>
+      <p><a href="mailto:praxis.stockdorf@gmail.com">praxis.stockdorf@gmail.com</a></p>
+    </div>
+    <nav class="fuss__links" aria-label="Rechtliches">
+      <a href="/impressum/">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
+    </nav>
+    <p class="fuss__copy">© {{jahr}} Petra Bruch &amp; Anja Wiehl</p>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

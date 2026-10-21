@@ -1,0 +1,11 @@
+{
+  "name": "Osteopathie & Physiotherapie im Würmtal",
+  "short_name": "Praxis Stockdorf",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#751847",
+  "background_color": "#ffffff",
+  "display": "browser"
+}
