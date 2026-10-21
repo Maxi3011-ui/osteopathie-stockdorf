@@ -8,7 +8,7 @@
 @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url("/assets/fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --grund: #ffffff;
   --flaeche: #f3f0ee;          /* Taupe-Hauch für Bänder */
   --linie: #ddd6cf;
@@ -35,24 +35,6 @@
   --radius: 6px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --grund: #1f191c;
-    --flaeche: #292125;
-    --linie: #42373c;
-    --taupe: #a99f94;
-    --band: #3b3430;
-    --auf-band: var(--text);
-    --band-linie: rgb(255 255 255 / 0.12);
-    --text: #efe8eb;
-    --text-leise: #bdb2b6;
-    --pflaume: #e3a3c3;
-    --pflaume-tief: #f0c4da;
-    --pflaume-hauch: #35242d;
-    --auf-pflaume: #2a1520;
-    --offen: #5a4a12;
-  }
-}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--kopfhoehe) + 1rem); }
@@ -335,13 +317,10 @@ mark.offen { background: var(--offen); color: inherit; padding: 0 0.2em; border-
 
 /* ---------- Fuß ---------- */
 .fuss { background: var(--fuss); color: #f3efeb; padding: clamp(3rem, 8vw, 4.5rem) 0 calc(2rem + env(safe-area-inset-bottom)); }
-@media (prefers-color-scheme: dark) { .fuss { background: #170f13; color: var(--text-leise); } }
 .fuss a { color: #fff; }
-@media (prefers-color-scheme: dark) { .fuss a { color: var(--pflaume); } }
 .fuss__innen { width: min(100% - 2 * var(--rand), var(--breite)); margin-inline: auto; display: grid; gap: 1.75rem; }
 .fuss p { margin: 0 0 0.25rem; }
 .fuss__name { font: 600 1.5rem/1.15 var(--serif); color: #fff; }
-@media (prefers-color-scheme: dark) { .fuss__name { color: var(--text); } }
 .fuss__kontakt a { display: inline-flex; min-height: 44px; align-items: center; }
 .fuss__links { display: flex; gap: 0.5rem 1.5rem; flex-wrap: wrap; }
 .fuss__links a { display: inline-flex; min-height: 44px; align-items: center; }
