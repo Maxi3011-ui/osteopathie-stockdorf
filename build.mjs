@@ -48,7 +48,7 @@ const PRAXIS = {
   ],
   founder: [
     { "@type": "Person", name: "Petra Bruch", jobTitle: "Heilpraktikerin, Osteopathin" },
-    { "@type": "Person", name: "Anja Wiehl", jobTitle: "Physiotherapeutin, Osteopathin" },
+    { "@type": "Person", name: "Anja Wiehl", jobTitle: "Physiotherapeutin" },
   ],
 };
 
