@@ -108,7 +108,7 @@ function seite(quelltext, datei) {
     koerperklasse: kopf.klasse ?? "",
     jahr: String(new Date().getFullYear()),
     vorladen: kopf.vorladen
-      ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${bilder[kopf.vorladen].breiten.map((w) => `/assets/img/${kopf.vorladen}-${w}.avif ${w}w`).join(", ")}" imagesizes="100vw" fetchpriority="high">\n`
+      ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${bilder[kopf.vorladen].breiten.map((w) => `/assets/img/${kopf.vorladen}-${w}.avif ${w}w`).join(", ")}" imagesizes="${kopf.vorladen_sizes ?? "100vw"}" fetchpriority="high">\n`
       : "",
   };
   return { kopf, html: layout.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in werte ? werte[k] : `{{${k}}}`)) };
