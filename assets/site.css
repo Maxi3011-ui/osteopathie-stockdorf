@@ -148,8 +148,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   border: 1.5px solid transparent; cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.knopf--voll { background: var(--rosa); color: var(--auf-rosa); }
-.knopf--voll:hover { background: var(--rosa-tief); color: var(--auf-rosa); }
+.knopf--voll { background: #3a3230; color: #fff; }
+.knopf--voll:hover { background: #1d1719; color: #fff; }
 .knopf--rand { background: transparent; color: var(--auf-band); border-color: var(--auf-band); }
 .knopf--rand:hover { background: var(--grund); color: var(--text); border-color: var(--text); }
 
