@@ -10,21 +10,32 @@ const browser = await chromium.launch({ executablePath: CHROME });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 const page = await ctx.newPage();
 
-async function bereich(id, sel) {
-  if (id === "aufbau" || id === "schrift") return { x: 0, y: 0, width: 390, height: 620 };
-  const r = await page.locator(sel).first().boundingBox();
-  const oben = id === "knopf" ? 20 : id === "fuss" ? 140 : 0, unten = id === "knopf" ? 20 : 0;
-  return { x: 0, y: Math.max(0, r.y - oben), width: 390, height: r.height + oben + unten };
+// Bereich je Auswahl: Zahl = Höhe ab Seitenanfang, sonst Selektoren (Rand oben/unten in px).
+const ZIEL = {
+  band: 620, ueberschrift: 620, aufbau: 620, schrift: 620, kopf: 280,
+  farbe: [".kontaktband"], groesse: [".willkommen__text"], ecken: [".held__portraet", ".held__knoepfe", 20, 20],
+  knopf: [".held__knoepfe", 20, 20], angebot: [".angebot"], fuss: [".fuss", 140, 0],
+};
+async function bereich(id) {
+  const z = ZIEL[id];
+  if (typeof z === "number") return { x: 0, y: 0, width: 390, height: z };
+  const sel = z.filter((x) => typeof x === "string"), [oben = 0, unten = 0] = z.filter((x) => typeof x === "number");
+  const boxen = await Promise.all(sel.map((s) => page.locator(s).first().boundingBox()));
+  const y1 = Math.min(...boxen.map((b) => b.y)), y2 = Math.max(...boxen.map((b) => b.y + b.height));
+  return { x: 0, y: Math.max(0, y1 - oben), width: 390, height: y2 - y1 + oben + unten };
 }
-const ZIEL = { knopf: ".held__knoepfe", farbe: ".kontaktband", fuss: ".fuss" };
 
 for (const b of BEREICHE) {
   for (const o of b.optionen) {
     const p = new URLSearchParams({ [b.id]: o.id, vorschau: "1" });
     await page.goto(`${URL}/?${p}`, { waitUntil: "networkidle" });
-    await page.addStyleTag({ content: ".zur-auswahl{display:none!important}" + (ZIEL[b.id] ? " .kopf{visibility:hidden!important}" : "") });
-    await page.evaluate(() => document.fonts.ready);
-    const clip = await bereich(b.id, ZIEL[b.id]);
+    await page.addStyleTag({ content: ".zur-auswahl{display:none!important}" + (typeof ZIEL[b.id] === "number" ? "" : " .kopf{visibility:hidden!important}") });
+    await page.evaluate(async () => {
+      document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager"));
+      await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
+      await document.fonts.ready;
+    });
+    const clip = await bereich(b.id);
     await page.screenshot({ path: `statisch/auswahl/bilder/${b.id}-${o.id}.jpg`, type: "jpeg", quality: 78, clip, fullPage: true });
   }
 }

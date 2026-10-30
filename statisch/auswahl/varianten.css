@@ -36,6 +36,46 @@ html[data-fuss="c"] .fuss { background: var(--band); color: var(--auf-band); bor
 html[data-fuss="c"] .fuss a, html[data-fuss="c"] .fuss__name { color: var(--auf-band); }
 html[data-fuss="c"] .fuss__copy { color: var(--auf-band); border-top-color: var(--band-linie); }
 
+/* Grundfarbe */
+html[data-band="b"] { --band: #7d7369; }
+html[data-band="c"] { --band: #858f7c; }
+html[data-band="d"] { --band: #f3f0ee; --band-linie: var(--linie); }
+html[data-band="d"] .held, html[data-band="d"] .held h1, html[data-band="d"] .held__unter { color: var(--text); }
+html[data-band="d"] .held .knopf--rand { color: var(--text); border-color: var(--text); }
+html[data-band="d"] .held .knopf--voll { box-shadow: inset 0 0 0 1.5px var(--linie); }
+
+/* Überschriften */
+html[data-ueberschrift="b"] h1, html[data-ueberschrift="b"] h2, html[data-ueberschrift="b"] .marke__name,
+html[data-ueberschrift="b"] .angebot__titel, html[data-ueberschrift="b"] .fuss__name { font-family: var(--sans); font-weight: 600; letter-spacing: -0.02em; }
+html[data-ueberschrift="b"] h1 { font-size: clamp(2.1rem, 7.5vw, 3.75rem); }
+html[data-ueberschrift="b"] h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+html[data-ueberschrift="c"] h1, html[data-ueberschrift="c"] h2 { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; hyphens: none; overflow-wrap: normal; max-width: none; }
+html[data-ueberschrift="c"] h1 { font-size: clamp(1.75rem, 6.5vw, 3.4rem); }
+html[data-ueberschrift="c"] h2 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+
+/* Textgröße */
+html[data-groesse="b"] { font-size: 112.5%; }
+
+/* Ecken */
+html[data-ecken="b"] { --radius: 18px; }
+html[data-ecken="c"] { --radius: 0; }
+
+/* Kopfzeile */
+html[data-kopf="b"] .kopf { background: var(--band); border-bottom-color: transparent; }
+html[data-kopf="b"] .marke, html[data-kopf="b"] .marke:hover, html[data-kopf="b"] .marke__ort,
+html[data-kopf="b"] .kopf__menue, html[data-kopf="b"] .kopf__anruf { color: #fff; }
+html[data-kopf="b"] .kopf__menue, html[data-kopf="b"] .kopf__anruf { border-color: rgb(255 255 255 / 0.55); }
+@media (min-width: 960px) { html[data-kopf="b"] .nav a { color: #fff; } }
+html[data-kopf="c"] .kopf { background: var(--flaeche); }
+
+/* Schwerpunkte */
+html[data-angebot="b"] .angebot { background: var(--flaeche); }
+html[data-angebot="c"] .angebot { background: var(--grund); }
+html[data-angebot="b"] .angebot, html[data-angebot="c"] .angebot,
+html[data-angebot="b"] .angebot :is(.angebot__eintrag, .angebot__titel, .angebot__text),
+html[data-angebot="c"] .angebot :is(.angebot__eintrag, .angebot__titel, .angebot__text) { color: var(--text); }
+html[data-angebot="b"] .angebot__liste li + li, html[data-angebot="c"] .angebot__liste li + li { border-top-color: var(--linie); }
+
 /* Leiste „Zurück zur Auswahl“ in der Vorschau */
 .zur-auswahl {
   position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);

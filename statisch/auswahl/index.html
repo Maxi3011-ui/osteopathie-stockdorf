@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Eure Website – Auswahl</title>
+<title>Auswahl</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#918880">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -13,39 +13,33 @@
 </head>
 <body>
 <header class="a-kopf">
-  <div class="a-innen">
-    <p class="a-kopf__ort">Osteopathie &amp; Physiotherapie an der Würm</p>
-    <h1>Eure neue Website: Was gefällt euch am besten?</h1>
-    <p class="a-kopf__text">Wischt bei jedem Bereich zur Seite und tippt auf die Version, die euch gefällt. Darunter könnt ihr etwas dazuschreiben oder eine ganz andere Idee beschreiben. Mit „So sieht’s aus“ seht ihr die ganze Website mit eurer Auswahl.</p>
-  </div>
+  <div class="a-innen"><h1>Auswahl</h1></div>
 </header>
 
 <main id="bereiche" class="a-bereiche" aria-live="off"></main>
 
 <section class="a-abschluss" aria-labelledby="abschluss-titel">
   <div class="a-innen">
-    <h2 id="abschluss-titel">Fertig? Dann abschicken</h2>
+    <h2 id="abschluss-titel">Absenden</h2>
     <form id="formular" novalidate>
       <fieldset class="a-von">
-        <legend>Wer schickt die Auswahl?</legend>
+        <legend>Von</legend>
         <div class="a-chips">
           <label><input type="radio" name="von" id="von-anja" value="Anja"><span>Anja</span></label>
           <label><input type="radio" name="von" id="von-petra" value="Petra"><span>Petra</span></label>
           <label><input type="radio" name="von" id="von-beide" value="Anja und Petra"><span>Beide</span></label>
         </div>
       </fieldset>
-      <label class="a-feld" for="gesamt">Sonst noch etwas? <span>(freiwillig)</span></label>
-      <textarea id="gesamt" name="gesamt" rows="3" maxlength="3000" placeholder="Alles, was euch sonst noch auffällt"></textarea>
-      <p id="offen" class="a-hinweis" hidden></p>
-      <button class="a-knopf a-knopf--senden" type="submit" id="senden">Auswahl abschicken</button>
+      <textarea id="gesamt" name="gesamt" rows="2" maxlength="3000" placeholder="Anmerkung" aria-label="Anmerkung allgemein"></textarea>
+      <button class="a-knopf a-knopf--senden" type="submit" id="senden">Absenden</button>
       <p id="meldung" class="a-meldung" role="status" hidden></p>
     </form>
   </div>
 </section>
 
 <div class="a-leiste" id="leiste">
-  <p class="a-leiste__stand"><span id="stand">0 von 5</span> gewählt</p>
-  <a class="a-knopf a-knopf--ansehen" id="ansehen" href="/?vorschau=1">So sieht’s aus <span aria-hidden="true">›</span></a>
+  <p class="a-leiste__stand"><span id="stand">0/5</span></p>
+  <a class="a-knopf a-knopf--ansehen" id="ansehen" href="/?vorschau=1">Vorschau <span aria-hidden="true">›</span></a>
 </div>
 </body>
 </html>

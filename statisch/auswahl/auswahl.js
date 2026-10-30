@@ -26,12 +26,8 @@ function vorschauLink() {
 
 function aktualisieren() {
   const n = BEREICHE.filter((b) => stand.wahl[b.id]).length;
-  $("#stand").textContent = `${n} von ${BEREICHE.length}`;
+  $("#stand").textContent = `${n}/${BEREICHE.length}`;
   $("#ansehen").href = vorschauLink();
-  const offen = BEREICHE.filter((b) => !stand.wahl[b.id] && !stand.anmerkung[b.id]?.trim());
-  const hinweis = $("#offen");
-  hinweis.hidden = offen.length === 0;
-  hinweis.textContent = offen.length ? `Noch nichts gewählt bei: ${offen.map((b) => b.titel).join(", ")}. Ihr könnt trotzdem abschicken.` : "";
 }
 
 const main = $("#bereiche");
@@ -43,15 +39,14 @@ BEREICHE.forEach((b, i) => {
       el("span", { class: "a-karte__bild" }, el("img", { src: `/auswahl/bilder/${b.id}-${o.id}.jpg`, alt: `Vorschau: ${o.name}`, loading: i < 2 ? "eager" : "lazy", decoding: "async" })),
       el("span", { class: "a-karte__text" },
         el("span", { class: "a-karte__name" }, el("b", {}, o.id.toUpperCase()), o.name),
-        el("span", { class: "a-karte__info" }, o.text),
-        el("span", { class: "a-karte__wahl" }, stand.wahl[b.id] === o.id ? "✓ Gewählt" : "Diese nehmen")));
+        el("span", { class: "a-karte__wahl" }, stand.wahl[b.id] === o.id ? "✓ Gewählt" : "Wählen")));
     karte.addEventListener("click", () => {
       stand.wahl[b.id] = stand.wahl[b.id] === o.id ? undefined : o.id;
       merken();
       karten.forEach((k, x) => {
         const an = stand.wahl[b.id] === b.optionen[x].id;
         k.setAttribute("aria-pressed", String(an));
-        $(".a-karte__wahl", k).textContent = an ? "✓ Gewählt" : "Diese nehmen";
+        $(".a-karte__wahl", k).textContent = an ? "✓ Gewählt" : "Wählen";
         punkte.children[x].classList.toggle("ist-gewaehlt", an);
       });
       aktualisieren();
@@ -73,17 +68,16 @@ BEREICHE.forEach((b, i) => {
   };
   reihe.addEventListener("scroll", () => requestAnimationFrame(markieren), { passive: true });
 
-  const feld = el("textarea", { id: `anmerkung-${b.id}`, rows: "2", maxlength: "2000", placeholder: "z. B. „B, aber heller“ oder eine ganz andere Idee" });
+  const feld = el("textarea", { id: `anmerkung-${b.id}`, rows: "2", maxlength: "2000", placeholder: "Anmerkung", "aria-label": `Anmerkung ${b.titel}` });
   feld.value = stand.anmerkung[b.id] || "";
   feld.addEventListener("input", () => { stand.anmerkung[b.id] = feld.value; merken(); aktualisieren(); });
 
   main.append(el("section", { class: "a-bereich", "aria-labelledby": `titel-${b.id}` },
     el("div", { class: "a-innen" },
-      el("div", { class: "a-bereich__kopf" }, el("h2", { id: `titel-${b.id}` }, b.titel), el("span", { class: "a-bereich__nr" }, `${i + 1} von ${BEREICHE.length}`)),
-      el("p", { class: "a-bereich__frage" }, b.frage)),
+      el("div", { class: "a-bereich__kopf" }, el("h2", { id: `titel-${b.id}` }, b.titel), el("span", { class: "a-bereich__nr" }, `${i + 1}/${BEREICHE.length}`))),
     reihe,
     punkte,
-    el("div", { class: "a-innen" }, el("label", { class: "a-feld", for: feld.id }, "Anmerkung oder eigene Idee ", el("span", {}, "(freiwillig)")), feld)));
+    el("div", { class: "a-innen a-notiz" }, feld)));
   requestAnimationFrame(markieren);
 });
 
@@ -100,7 +94,7 @@ for (const r of form.querySelectorAll('input[name="von"]')) {
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const knopf = $("#senden"), meldung = $("#meldung");
-  knopf.disabled = true; knopf.textContent = "Wird gesendet …";
+  knopf.disabled = true; knopf.textContent = "Sendet …";
   meldung.hidden = true;
   try {
     const r = await fetch("/api/auswahl", {
@@ -109,14 +103,14 @@ form.addEventListener("submit", async (e) => {
       body: JSON.stringify({ wahl: stand.wahl, anmerkung: stand.anmerkung, von: stand.von, gesamt: stand.gesamt }),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok) throw new Error(d.fehler || "Die Auswahl konnte gerade nicht gesendet werden.");
+    if (!r.ok || !d.ok) throw new Error();
     meldung.className = "a-meldung ist-ok";
-    meldung.textContent = "Danke! Eure Auswahl ist angekommen. Ihr könnt jederzeit etwas ändern und noch einmal abschicken.";
-    knopf.textContent = "Noch einmal abschicken";
-  } catch (err) {
+    meldung.textContent = "✓ Gesendet";
+    knopf.textContent = "Erneut senden";
+  } catch {
     meldung.className = "a-meldung ist-fehler";
-    meldung.textContent = `${err.message} Bitte prüft die Internetverbindung und tippt noch einmal auf „Auswahl abschicken“. Eure Auswahl bleibt gespeichert.`;
-    knopf.textContent = "Auswahl abschicken";
+    meldung.textContent = "Nicht gesendet. Bitte nochmal versuchen.";
+    knopf.textContent = "Absenden";
   }
   meldung.hidden = false;
   knopf.disabled = false;

@@ -1,6 +1,6 @@
 // Übernimmt die Auswahl aus der Adresse (?aufbau=b&…) bzw. aus der Sitzung und setzt sie als data-Attribute.
 (function () {
-  var K = ["aufbau", "schrift", "knopf", "farbe", "fuss"], h = document.documentElement, w = {};
+  var K = ["band", "farbe", "ueberschrift", "groesse", "ecken", "kopf", "aufbau", "schrift", "knopf", "angebot", "fuss"], h = document.documentElement, w = {};
   var q = new URLSearchParams(location.search);
   try { w = JSON.parse(sessionStorage.getItem("wahl") || "{}"); } catch (e) {}
   if (q.get("vorschau") === "1") {
@@ -12,7 +12,7 @@
   if (w.vorschau) {
     document.addEventListener("DOMContentLoaded", function () {
       var a = document.createElement("a");
-      a.className = "zur-auswahl"; a.href = "/auswahl/"; a.textContent = "‹ Zurück zur Auswahl";
+      a.className = "zur-auswahl"; a.href = "/auswahl/"; a.textContent = "‹ Auswahl";
       document.body.appendChild(a);
     });
   }
