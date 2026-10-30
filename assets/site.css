@@ -13,10 +13,10 @@
   --flaeche: #f3f0ee;          /* Taupe-Hauch */
   --linie: #ddd6cf;
   --taupe: #9e958a;
-  --band: #9e958a;             /* Hauptfarbe wie auf der alten Seite: große Taupe-Flächen */
+  --band: #918880;             /* Hauptfarbe wie auf der alten Seite: große Taupe-Flächen */
   --auf-band: #1d1719;
   --band-linie: rgb(29 23 25 / 0.18);
-  --fuss: #5c554e;
+  --fuss: #f3f0ee;
   --text: #2a2226;
   --text-leise: #645b54;
   --rosa: #bd5084;             /* Akzent: warmes Altrosa, frischer als das alte Pflaume */
@@ -148,8 +148,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   border: 1.5px solid transparent; cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.knopf--voll { background: #3a3230; color: #fff; }
-.knopf--voll:hover { background: #1d1719; color: #fff; }
+.knopf--voll { background: #fff; color: var(--text); }
+.knopf--voll:hover { background: var(--rosa-hauch); color: var(--text); }
 .knopf--anruf { gap: 0.7rem; padding-left: 0.5rem; }
 .knopf__symbol { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--rosa); color: #fff; flex: none; transition: transform 0.2s ease; }
 .knopf--anruf:hover .knopf__symbol { transform: rotate(-12deg); }
@@ -157,15 +157,16 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .knopf--rand:hover { background: var(--grund); color: var(--text); border-color: var(--rosa); }
 
 /* ---------- Startseite: wie die alte Seite – Würm-Streifen, darunter Taupe mit den beiden ---------- */
-.held { background: var(--band); color: var(--auf-band); }
+.held { background: var(--band); color: #fff; }
 .held__streifen img { width: 100%; height: clamp(96px, 16vw, 190px); object-fit: cover; object-position: 50% 62%; }
 .held__innen { width: min(100% - 2 * var(--rand), var(--breite)); margin: 0 auto; padding-block: clamp(1.75rem, 6vw, 4rem) clamp(2.25rem, 7vw, 4.5rem); display: grid; gap: 1.5rem; }
-.held h1 { max-width: 17ch; margin-bottom: 0.35em; }
-.held__unter { max-width: 34rem; font-size: clamp(1.0625rem, 2.6vw, 1.3rem); line-height: 1.5; color: var(--auf-band); margin: 0; }
+.held h1 { max-width: 17ch; margin-bottom: 0.4em; color: #fff; }
+.held__namen { font: 600 clamp(1.25rem, 3.4vw, 1.6rem)/1.2 var(--serif); text-transform: uppercase; letter-spacing: 0.06em; color: #6b1a42; margin: 0 0 0.5em; }
+.held__unter { max-width: 34rem; font-size: clamp(1.0625rem, 2.6vw, 1.3rem); line-height: 1.5; color: #fff; margin: 0; }
 .held__portraet img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 30% 30%; border-radius: var(--radius); }
 .held__knoepfe { margin-top: 0; }
 .held .knopf { flex: 1 1 auto; }
-.held .knopf--rand { color: var(--auf-band); border-color: var(--auf-band); }
+.held .knopf--rand { color: #fff; border-color: #fff; }
 @media (min-width: 600px) { .held .knopf { flex: 0 0 auto; } }
 @media (min-width: 960px) {
   .held__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto; column-gap: 4rem; row-gap: 0; }
@@ -325,18 +326,18 @@ mark.offen { background: var(--offen); color: inherit; padding: 0 0.2em; border-
 .weiter a { display: block; padding: 0.85rem 1rem; border: 1px solid var(--linie); border-radius: var(--radius); text-decoration: none; font: 600 1.4rem/1.2 var(--serif); }
 
 /* ---------- Fuß ---------- */
-.fuss { background: var(--fuss); color: #f3efeb; padding: clamp(3rem, 8vw, 4.5rem) 0 calc(2rem + env(safe-area-inset-bottom)); }
-.fuss a { color: #fff; }
+.fuss { background: var(--fuss); color: var(--text); border-top: 1px solid var(--linie); padding: clamp(3rem, 8vw, 4.5rem) 0 calc(2rem + env(safe-area-inset-bottom)); }
+.fuss a { color: var(--rosa-tief); }
 .fuss__innen { width: min(100% - 2 * var(--rand), var(--breite)); margin-inline: auto; display: grid; gap: 1.75rem; }
 .fuss p { margin: 0 0 0.25rem; }
-.fuss__name { font: 600 1.5rem/1.15 var(--serif); color: #fff; }
+.fuss__name { font: 600 1.5rem/1.15 var(--serif); color: var(--text); }
 .fuss__kontakt a { display: inline-flex; min-height: 44px; align-items: center; }
 .fuss__links { display: flex; gap: 0.5rem 1.5rem; flex-wrap: wrap; }
 .fuss__links a { display: inline-flex; min-height: 44px; align-items: center; }
-.fuss__copy { font-size: 0.875rem; opacity: 0.8; }
+.fuss__copy { font-size: 0.875rem; color: var(--text-leise); }
 @media (min-width: 760px) {
   .fuss__innen { grid-template-columns: 1.4fr 1fr auto; align-items: start; }
-  .fuss__copy { grid-column: 1 / -1; border-top: 1px solid rgb(255 255 255 / 0.18); padding-top: 1.25rem; }
+  .fuss__copy { grid-column: 1 / -1; border-top: 1px solid var(--linie); padding-top: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
