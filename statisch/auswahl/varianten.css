@@ -1,0 +1,47 @@
+/* Varianten für die Auswahlseite /auswahl/. Gesetzt über data-Attribute am <html> (siehe wahl.js). */
+
+/* Startbereich b: Foto der beiden ganz oben */
+html[data-aufbau="b"] .held__streifen { display: none; }
+@media (max-width: 959px) {
+  html[data-aufbau="b"] .held__innen { padding-top: 0; }
+  html[data-aufbau="b"] .held__portraet { order: -1; margin-inline: calc(-1 * var(--rand)); }
+  html[data-aufbau="b"] .held__portraet img { border-radius: 0; aspect-ratio: 4 / 3; object-position: 40% 12%; }
+}
+
+/* Schrift b: dunkel */
+html[data-schrift="b"] .held,
+html[data-schrift="b"] .held h1,
+html[data-schrift="b"] .held__unter { color: var(--auf-band); }
+html[data-schrift="b"] .held__namen { font: 600 clamp(1.0625rem, 2.6vw, 1.3rem)/1.5 var(--sans); text-transform: none; letter-spacing: 0; color: var(--auf-band); margin-bottom: 0.25em; }
+html[data-schrift="b"] .held .knopf--rand { color: var(--auf-band); border-color: var(--auf-band); }
+
+/* Telefon-Knopf */
+html[data-knopf="b"] .held .knopf--voll { background: #3a3230; color: #fff; }
+html[data-knopf="b"] .held .knopf--voll:hover { background: #1d1719; color: #fff; }
+html[data-knopf="c"] .held .knopf--voll { background: var(--rosa); color: #fff; }
+html[data-knopf="c"] .held .knopf--voll:hover { background: var(--rosa-tief); color: #fff; }
+html[data-knopf="c"] .held .knopf__symbol { background: rgb(255 255 255 / 0.22); }
+html[data-knopf="d"] .held .knopf--voll { background: transparent; color: inherit; border-color: currentColor; }
+html[data-knopf="d"] .held .knopf--voll:hover { background: var(--grund); color: var(--text); }
+
+/* Akzentfarbe */
+html[data-farbe="b"] { --rosa: #751847; --rosa-tief: #5a1236; --rosa-hauch: #f4e8ee; }
+html[data-farbe="c"] { --rosa: #c2185b; --rosa-tief: #9a1048; --rosa-hauch: #fbe9f0; }
+
+/* Ende der Seite */
+html[data-fuss="b"] .fuss { background: #5c554e; color: #f3efeb; border-top-color: transparent; }
+html[data-fuss="b"] .fuss a, html[data-fuss="b"] .fuss__name { color: #fff; }
+html[data-fuss="b"] .fuss__copy { color: rgb(255 255 255 / 0.8); border-top-color: rgb(255 255 255 / 0.18); }
+html[data-fuss="c"] .fuss { background: var(--band); color: var(--auf-band); border-top-color: var(--band-linie); }
+html[data-fuss="c"] .fuss a, html[data-fuss="c"] .fuss__name { color: var(--auf-band); }
+html[data-fuss="c"] .fuss__copy { color: var(--auf-band); border-top-color: var(--band-linie); }
+
+/* Leiste „Zurück zur Auswahl“ in der Vorschau */
+.zur-auswahl {
+  position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+  bottom: calc(1rem + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 52px; padding: 0 1.4rem; border-radius: 999px; background: #2a2226; color: #fff;
+  font: 600 1rem/1.2 var(--sans); text-decoration: none; white-space: nowrap;
+  box-shadow: 0 8px 24px rgb(29 23 25 / 0.28);
+}
+.zur-auswahl:hover { background: #1d1719; color: #fff; }
