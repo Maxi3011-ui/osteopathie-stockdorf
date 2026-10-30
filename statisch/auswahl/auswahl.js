@@ -1,6 +1,6 @@
 import { BEREICHE } from "./optionen.js";
 
-const SPEICHER = "auswahl-entwurf";
+const SPEICHER = "auswahl-entwurf-2";
 let stand = { wahl: {}, anmerkung: {}, von: "", gesamt: "" };
 try { stand = { ...stand, ...JSON.parse(localStorage.getItem(SPEICHER) || "{}") }; } catch {}
 const merken = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch {} };
