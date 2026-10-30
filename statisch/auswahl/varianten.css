@@ -56,10 +56,6 @@ html[data-ueberschrift="c"] h2 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
 /* Textgröße */
 html[data-groesse="b"] { font-size: 112.5%; }
 
-/* Ecken */
-html[data-ecken="b"] { --radius: 18px; }
-html[data-ecken="c"] { --radius: 0; }
-
 /* Kopfzeile */
 html[data-kopf="b"] .kopf { background: var(--band); border-bottom-color: transparent; }
 html[data-kopf="b"] .marke, html[data-kopf="b"] .marke:hover, html[data-kopf="b"] .marke__ort,

@@ -13,7 +13,7 @@ const page = await ctx.newPage();
 // Bereich je Auswahl: Zahl = Höhe ab Seitenanfang, sonst Selektoren (Rand oben/unten in px).
 const ZIEL = {
   band: 620, ueberschrift: 620, aufbau: 620, schrift: 620, kopf: 280,
-  farbe: [".kontaktband"], groesse: [".willkommen__text"], ecken: [".held__portraet", ".held__knoepfe", 20, 20],
+  farbe: [".kontaktband"], groesse: [".willkommen__text"],
   knopf: [".held__knoepfe", 20, 20], angebot: [".angebot"], fuss: [".fuss", 140, 0],
 };
 async function bereich(id) {

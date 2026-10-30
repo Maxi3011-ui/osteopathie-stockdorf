@@ -32,7 +32,7 @@
   --breite: 72rem;
   --abstand: clamp(3.5rem, 9vw, 7rem);
   --kopfhoehe: 4.25rem;
-  --radius: 6px;
+  --radius: 12px;
 }
 
 

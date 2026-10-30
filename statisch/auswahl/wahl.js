@@ -1,6 +1,6 @@
 // Übernimmt die Auswahl aus der Adresse (?aufbau=b&…) bzw. aus der Sitzung und setzt sie als data-Attribute.
 (function () {
-  var K = ["band", "farbe", "ueberschrift", "groesse", "ecken", "kopf", "aufbau", "schrift", "knopf", "angebot", "fuss"], h = document.documentElement, w = {};
+  var K = ["band", "farbe", "ueberschrift", "groesse", "kopf", "aufbau", "schrift", "knopf", "angebot", "fuss"], h = document.documentElement, w = {};
   var q = new URLSearchParams(location.search);
   try { w = JSON.parse(sessionStorage.getItem("wahl") || "{}"); } catch (e) {}
   if (q.get("vorschau") === "1") {

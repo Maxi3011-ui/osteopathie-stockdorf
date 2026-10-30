@@ -9,8 +9,6 @@ export const BEREICHE = [
     { id: "a", name: "Klassisch" }, { id: "b", name: "Modern, ohne Serifen" }, { id: "c", name: "Großbuchstaben (alte Seite)" } ] },
   { id: "groesse", titel: "Textgröße", optionen: [
     { id: "a", name: "Normal" }, { id: "b", name: "Größer" } ] },
-  { id: "ecken", titel: "Ecken bei Bildern", optionen: [
-    { id: "a", name: "Leicht rund" }, { id: "b", name: "Rund" }, { id: "c", name: "Eckig" } ] },
   { id: "kopf", titel: "Kopfzeile", optionen: [
     { id: "a", name: "Weiß" }, { id: "b", name: "Grundfarbe" }, { id: "c", name: "Heller Hauch" } ] },
   { id: "aufbau", titel: "Startbereich", optionen: [
