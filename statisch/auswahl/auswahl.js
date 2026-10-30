@@ -1,7 +1,7 @@
 import { BEREICHE } from "./optionen.js";
 
 const SPEICHER = "auswahl-entwurf-2";
-let stand = { wahl: {}, anmerkung: {}, von: "", gesamt: "" };
+let stand = { wahl: {}, anmerkung: {}, gesamt: "" };
 try { stand = { ...stand, ...JSON.parse(localStorage.getItem(SPEICHER) || "{}") }; } catch {}
 const merken = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch {} };
 
@@ -86,10 +86,6 @@ const form = $("#formular");
 const gesamt = $("#gesamt");
 gesamt.value = stand.gesamt || "";
 gesamt.addEventListener("input", () => { stand.gesamt = gesamt.value; merken(); });
-for (const r of form.querySelectorAll('input[name="von"]')) {
-  r.checked = r.value === stand.von;
-  r.addEventListener("change", () => { stand.von = r.value; merken(); });
-}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -100,7 +96,7 @@ form.addEventListener("submit", async (e) => {
     const r = await fetch("/api/auswahl", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ wahl: stand.wahl, anmerkung: stand.anmerkung, von: stand.von, gesamt: stand.gesamt }),
+      body: JSON.stringify({ wahl: stand.wahl, anmerkung: stand.anmerkung, gesamt: stand.gesamt }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error();

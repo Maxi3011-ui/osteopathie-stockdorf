@@ -87,14 +87,6 @@ textarea:focus { border-color: var(--rosa); outline: none; box-shadow: 0 0 0 3px
 
 .a-abschluss { margin-top: 1.5rem; padding-block: 1.5rem 1.5rem; background: var(--grund); border-top: 1px solid var(--linie); }
 .a-abschluss h2 { font-size: 1.625rem; margin-bottom: 1rem; }
-.a-von { margin-bottom: 1rem !important; }
-.a-von { border: 0; margin: 0; padding: 0; }
-.a-von legend { padding: 0; font-weight: 600; margin-bottom: 0.6rem; }
-.a-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.a-chips input { position: absolute; opacity: 0; pointer-events: none; }
-.a-chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: 999px; border: 1.5px solid var(--linie); background: var(--grund); font-weight: 600; cursor: pointer; }
-.a-chips input:checked + span { background: var(--rosa); border-color: var(--rosa); color: #fff; }
-.a-chips input:focus-visible + span { outline: 3px solid var(--rosa); outline-offset: 2px; }
 
 .a-knopf {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;

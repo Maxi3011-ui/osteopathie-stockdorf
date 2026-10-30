@@ -10,14 +10,13 @@ export async function onRequestPost({ request, env }) {
   let d;
   try { d = await request.json(); } catch { return antwort({ ok: false, fehler: "Die Daten kamen nicht lesbar an." }, 400); }
 
-  const von = kurz(d.von, 40) || "ohne Namen";
   const gesamt = kurz(d.gesamt, 3000);
   const bereiche = BEREICHE.map((b) => {
     const wahl = b.optionen.find((o) => o.id === d.wahl?.[b.id]);
     return { id: b.id, titel: b.titel, wahl: wahl ? `${wahl.id.toUpperCase()} · ${wahl.name}` : null, anmerkung: kurz(d.anmerkung?.[b.id], 2000) };
   });
   const zeit = new Date().toISOString();
-  const eintrag = { zeit, von, bereiche, gesamt, geraet: kurz(request.headers.get("user-agent"), 200) };
+  const eintrag = { zeit, bereiche, gesamt, geraet: kurz(request.headers.get("user-agent"), 200) };
 
   let gespeichert = false, gemeldet = false;
   try {
@@ -25,7 +24,7 @@ export async function onRequestPost({ request, env }) {
     gespeichert = true;
   } catch {}
 
-  const zeilen = [`🌿 Osteopathie-Website: Auswahl von ${von}`, ""];
+  const zeilen = ["🌿 Osteopathie-Website: neue Auswahl", ""];
   for (const b of bereiche) {
     zeilen.push(`${b.titel}: ${b.wahl ?? "nichts gewählt"}`);
     if (b.anmerkung) zeilen.push(`   ✏️ ${b.anmerkung}`);
