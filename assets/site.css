@@ -32,7 +32,7 @@
   --breite: 72rem;
   --abstand: clamp(3.5rem, 9vw, 7rem);
   --kopfhoehe: 4.25rem;
-  --radius: 6px;
+  --radius: 12px;
 }
 
 
@@ -366,3 +366,26 @@ h1, h2, .angebot__titel, .leistungen dt { overflow-wrap: break-word; hyphens: au
   .marke__name { font-size: 1rem; }
 }
 .fuss a, .kontakt__daten a, .rechtstext a { overflow-wrap: anywhere; }
+
+/* ---------- Auswahl von Anja (30.10.2026) ---------- */
+/* Überschriften in Großbuchstaben wie auf der alten Seite */
+h1, h2 { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; max-width: none; }
+h1, .held h1 { font-size: clamp(1.75rem, 6.5vw, 3.4rem); }
+.held h1 { max-width: none; }
+h2 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+@media (max-width: 359.98px) { h1, h2 { hyphens: auto; -webkit-hyphens: auto; } }
+
+/* Kopfzeile in der Grundfarbe */
+.kopf { background: var(--band); border-bottom-color: transparent; }
+.marke, .marke:hover, .marke__ort, .kopf__menue, .kopf__anruf { color: #fff; }
+.kopf__menue, .kopf__anruf { border-color: rgb(255 255 255 / 0.55); }
+@media (min-width: 960px) { .nav a { color: #fff; } }
+
+/* Telefon-Knopf im Startbereich mit weißem Rand */
+.held .knopf--voll { background: transparent; color: inherit; border-color: currentColor; }
+.held .knopf--voll:hover { background: var(--grund); color: var(--text); }
+
+/* Seitenende in der Grundfarbe */
+.fuss { background: var(--band); color: var(--auf-band); border-top-color: var(--band-linie); }
+.fuss a, .fuss__name { color: var(--auf-band); }
+.fuss__copy { color: var(--auf-band); border-top-color: var(--band-linie); }
