@@ -389,3 +389,7 @@ h2 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
 .fuss { background: var(--band); color: var(--auf-band); border-top-color: var(--band-linie); }
 .fuss a, .fuss__name { color: var(--auf-band); }
 .fuss__copy { color: var(--auf-band); border-top-color: var(--band-linie); }
+
+/* Telefon-Knopf oben rosa wie der Punkt im Telefon-Knopf (Wunsch Anja, 01.11.2026) */
+.kopf__anruf, .kopf__anruf:hover { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+.kopf__anruf:hover { background: var(--rosa-tief); border-color: var(--rosa-tief); }
