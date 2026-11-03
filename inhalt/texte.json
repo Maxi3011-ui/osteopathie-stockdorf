@@ -1,0 +1,80 @@
+{
+  "praxis": {
+    "telefon": "089 42759875",
+    "email": "praxis.stockdorf@gmail.com"
+  },
+  "start": {
+    "titel": "Praxis für Osteopathie und Physiotherapie",
+    "namen": "Petra Bruch & Anja Wiehl",
+    "unter": "Professionalität und entspannte Atmosphäre, direkt an der Würm in Stockdorf.",
+    "willkommen_titel": "Willkommen in unserer Praxis",
+    "willkommen_text": "Unsere liebevoll gestaltete Praxis liegt direkt an der Würm. In diesem Wohlfühlambiente bieten wir seit 2013 professionelle Behandlung für Erwachsene und Kinder.\n\nBitte kontaktieren Sie uns, wir freuen uns auf Sie!",
+    "gruss": "Petra Bruch & Anja Wiehl",
+    "schwerpunkte_titel": "Unsere Schwerpunkte",
+    "osteopathie": {
+      "titel": "Osteopathie",
+      "text": "Ein ganzheitliches Behandlungskonzept, das mit den Händen ausgeführt wird."
+    },
+    "kinderosteopathie": {
+      "titel": "Kinderosteopathie",
+      "text": "Für Säuglinge, Kinder und Jugendliche, mit besonderem Wissen über Geburt und Entwicklung."
+    },
+    "physiotherapie": {
+      "titel": "Physiotherapie",
+      "text": "Krankengymnastik, Manuelle Therapie, Lymphdrainage und Kinesiologisches Taping."
+    },
+    "praxis_titel": "Die Praxis",
+    "praxis_text": "Helle Räume mit Blick ins Grüne, direkt an der Würm.",
+    "kontakt_titel": "Termine und Fragen",
+    "kontakt_text": "Rufen Sie uns an oder schreiben Sie uns eine E-Mail."
+  },
+  "team": {
+    "unter": "Petra Bruch & Anja Wiehl",
+    "petra": {
+      "beruf": "Heilpraktikerin, Osteopathin und Kinderosteopathin",
+      "werdegang": [
+        { "zeit": "1995–1998", "text": "Ausbildung zur Heilpraktikerin" },
+        { "zeit": "2010–2015", "text": "Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München" },
+        { "zeit": "2015–2017", "text": "Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München" }
+      ],
+      "fortbildungen": [],
+      "mitglied": "Mitglied im Verband der Osteopathen Deutschland (VOD)"
+    },
+    "anja": {
+      "beruf": "Physiotherapeutin mit Ausbildung in Osteopathie und Kinderosteopathie",
+      "werdegang": [
+        { "zeit": "1998–2002", "text": "Ausbildung zur staatlich anerkannten Physiotherapeutin" },
+        { "zeit": "2010–2015", "text": "Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München" },
+        { "zeit": "2015–2017", "text": "Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München" }
+      ],
+      "fortbildungen": [
+        "Manuelle Lymphdrainage",
+        "Manuelle Therapie",
+        "Triggerpunktbehandlung",
+        "CMD-Behandlung nach Maitland",
+        "Kinesiologisches Taping"
+      ],
+      "mitglied": "Mitglied im [Bundesverband Osteopathie e. V. (bvo)](https://www.bv-osteopathie.de)"
+    }
+  },
+  "osteopathie": {
+    "unter": "Für Erwachsene, Jugendliche, Kinder und Säuglinge",
+    "was_titel": "Was ist Osteopathie?",
+    "was_text": "Die Osteopathie ist ein eigenständiges Behandlungskonzept. Sie dient dem Erkennen und Behandeln von Funktionsstörungen und nutzt dazu eigene Techniken, die mit den Händen ausgeführt werden.\n\nDie Osteopathie ist ein ganzheitliches Behandlungskonzept, das den Menschen als Einheit aus Körper, Geist und Seele betrachtet.\n\nUnser Organismus besteht aus vielen Strukturen, die alle direkt oder indirekt über dünne Bindegewebshüllen, die Faszien, verbunden sind. Funktionsstörungen können deshalb immer den ganzen Organismus betreffen.",
+    "kinder_titel": "Kinderosteopathie",
+    "kinder_text": "Spezielles Wissen über Schwangerschaft und Geburt, motorische und neurologische Entwicklung und die besondere Pathologie im Säuglings- und Kindesalter ist notwendig, um Störungen und Dysfunktionen erkennen und behandeln zu können.\n\nPetra Bruch und Anja Wiehl haben beide die zweijährige Ausbildung zur Kinderosteopathin an der Osteopathieakademie München abgeschlossen."
+  },
+  "physiotherapie": {
+    "unter": "Krankengymnastik, Manuelle Therapie, Lymphdrainage und Taping",
+    "hinweis": "**Bitte beachten Sie:** Wir haben keine Kassenzulassung für Physiotherapie und können deshalb nur Privatrezepte abrechnen.",
+    "leistungen": [
+      { "titel": "Krankengymnastik / Physiotherapie", "text": "Die Physiotherapie beinhaltet gezielte Maßnahmen zum Erhalt bzw. zur Wiederherstellung der Bewegungs- und Funktionsfähigkeit des Körpers." },
+      { "titel": "Manuelle Therapie", "text": "Die Manuelle Therapie ist ein ganzheitliches Behandlungskonzept bei Funktions- und Strukturstörungen des Bewegungsapparates." },
+      { "titel": "Manuelle Lymphdrainage", "text": "Die Manuelle Lymphdrainage ist eine sehr sanfte Behandlungsform zur Therapie von Lymphstau." },
+      { "titel": "Kinesiologisches Taping", "text": "Kinesiologisches Taping nimmt Einfluss auf die Haut, die Muskulatur, das Nervensystem und das Lymphsystem." }
+    ]
+  },
+  "kontakt": {
+    "unter": "Wir freuen uns auf Ihren Anruf oder Ihre E-Mail."
+  }
+}

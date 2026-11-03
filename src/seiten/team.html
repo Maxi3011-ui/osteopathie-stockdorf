@@ -7,7 +7,7 @@
 }-->
 <header class="seitenkopf spalte">
   <h1>Team</h1>
-  <p class="seitenkopf__unter">Petra Bruch &amp; Anja Wiehl</p>
+  <p class="seitenkopf__unter">{{t:team.unter}}</p>
 </header>
 
 <div class="spalte team">
@@ -17,13 +17,15 @@
     </figure>
     <div class="person__text">
       <h2 id="petra">Petra Bruch</h2>
-      <p class="person__beruf">Heilpraktikerin, Osteopathin und Kinderosteopathin</p>
+      <p class="person__beruf">{{t:team.petra.beruf}}</p>
       <ol class="werdegang">
-        <li><span class="werdegang__zeit">1995–1998</span> Ausbildung zur Heilpraktikerin</li>
-        <li><span class="werdegang__zeit">2010–2015</span> Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München</li>
-        <li><span class="werdegang__zeit">2015–2017</span> Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München</li>
-      </ol>
-      <p class="person__mitglied">Mitglied im Verband der Osteopathen Deutschland (VOD)</p>
+{{#team.petra.werdegang}}        <li><span class="werdegang__zeit">{{t:.zeit}}</span> {{t:.text}}</li>
+{{/team.petra.werdegang}}      </ol>
+{{?team.petra.fortbildungen}}      <h3>Fortbildungen</h3>
+      <ul class="fortbildungen">
+{{#team.petra.fortbildungen}}        <li>{{t:.}}</li>
+{{/team.petra.fortbildungen}}      </ul>
+{{/?team.petra.fortbildungen}}      <p class="person__mitglied">{{t:team.petra.mitglied}}</p>
     </div>
   </article>
 
@@ -33,21 +35,15 @@
     </figure>
     <div class="person__text">
       <h2 id="anja">Anja Wiehl</h2>
-      <p class="person__beruf">Physiotherapeutin mit Ausbildung in Osteopathie und Kinderosteopathie</p>
+      <p class="person__beruf">{{t:team.anja.beruf}}</p>
       <ol class="werdegang">
-        <li><span class="werdegang__zeit">1998–2002</span> Ausbildung zur staatlich anerkannten Physiotherapeutin</li>
-        <li><span class="werdegang__zeit">2010–2015</span> Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München</li>
-        <li><span class="werdegang__zeit">2015–2017</span> Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München</li>
-      </ol>
-      <h3>Fortbildungen</h3>
+{{#team.anja.werdegang}}        <li><span class="werdegang__zeit">{{t:.zeit}}</span> {{t:.text}}</li>
+{{/team.anja.werdegang}}      </ol>
+{{?team.anja.fortbildungen}}      <h3>Fortbildungen</h3>
       <ul class="fortbildungen">
-        <li>Manuelle Lymphdrainage</li>
-        <li>Manuelle Therapie</li>
-        <li>Triggerpunktbehandlung</li>
-        <li>CMD-Behandlung nach Maitland</li>
-        <li>Kinesiologisches Taping</li>
-      </ul>
-      <p class="person__mitglied">Mitglied im <a href="https://www.bv-osteopathie.de" rel="noopener">Bundesverband Osteopathie e.&nbsp;V. (bvo)</a></p>
+{{#team.anja.fortbildungen}}        <li>{{t:.}}</li>
+{{/team.anja.fortbildungen}}      </ul>
+{{/?team.anja.fortbildungen}}      <p class="person__mitglied">{{t:team.anja.mitglied}}</p>
     </div>
   </article>
 </div>

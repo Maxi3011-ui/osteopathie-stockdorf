@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 const DOMAIN = "https://www.osteopathie-stockdorf.de";
 const DIST = "dist";
 const bilder = JSON.parse(await readFile("src/bilder.json", "utf8"));
-const layout = await readFile("src/layout.html", "utf8");
+const texte = JSON.parse(await readFile("inhalt/texte.json", "utf8"));
 
 const NAV = [
   ["/", "Start"],
@@ -24,8 +24,8 @@ const PRAXIS = {
   name: "Praxis für Osteopathie und Physiotherapie – Petra Bruch & Anja Wiehl",
   alternateName: "Osteopathie und Physiotherapie im Würmtal",
   url: `${DOMAIN}/`,
-  telephone: "+49 89 42759875",
-  email: "praxis.stockdorf@gmail.com",
+  telephone: telefon(texte.praxis.telefon).replace(/^\+49(\d{2})/, "+49 $1 "),
+  email: texte.praxis.email.trim(),
   image: `${DOMAIN}/assets/img/vorschau-1200x630.jpg`,
   address: {
     "@type": "PostalAddress",
@@ -54,6 +54,39 @@ const PRAXIS = {
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
+// Texte aus inhalt/texte.json (bearbeitbar über Pages CMS, siehe .pages.yml). Platzhalter in Seiten und Layout:
+// {{t:pfad}} Text in einer Zeile, {{p:pfad}} Absätze, {{tel:pfad}} Nummer für tel:-Links,
+// {{#pfad}}…{{/pfad}} wiederholt für jeden Listeneintrag (darin {{t:.feld}} bzw. {{t:.}}),
+// {{?pfad}}…{{/?pfad}} nur, wenn die Liste nicht leer ist.
+// Erlaubt im Text: **fett** und [Linktext](https://…).
+function wert(pfad, eintrag) {
+  const teile = pfad === "." ? [] : pfad.replace(/^\./, "").split(".");
+  let w = pfad.startsWith(".") ? eintrag : texte;
+  for (const t of teile) w = w?.[t];
+  if (w === undefined || w === null) throw new Error(`Text fehlt in inhalt/texte.json: ${pfad}`);
+  return w;
+}
+function zeile(text) {
+  return esc(String(text).trim())
+    .replace(/>/g, "&gt;")
+    .replace(/\{/g, "&#123;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:|\/)[^\s)]+)\)/g, (_, t, u) => `<a href="${u}"${u.startsWith("http") ? ' rel="noopener"' : ""}>${t}</a>`)
+    .replace(/\n/g, "<br>");
+}
+const absaetze = (text) => String(text).split(/\n\s*\n/).map((a) => a.trim()).filter(Boolean).map((a) => `<p>${zeile(a)}</p>`).join("\n    ");
+function telefon(text) { return "+49" + String(text).replace(/\D/g, "").replace(/^0/, ""); }
+function fuellen(vorlage, eintrag) {
+  return vorlage
+    .replace(/\{\{\?([\w.]+)\}\}([\s\S]*?)\{\{\/\?\1\}\}/g, (_, pfad, innen) => (wert(pfad, eintrag).length ? fuellen(innen, eintrag) : ""))
+    .replace(/\{\{#([\w.]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, pfad, innen) => wert(pfad, eintrag).map((e) => fuellen(innen, e)).join(""))
+    .replace(/\{\{(t|p|tel):([\w.]+|\.)\}\}/g, (_, art, pfad) => {
+      const w = wert(pfad, eintrag);
+      return art === "t" ? zeile(w) : art === "p" ? absaetze(w) : telefon(w);
+    });
+}
+const layout = fuellen(await readFile("src/layout.html", "utf8"));
+
 function bild(attrs) {
   const a = Object.fromEntries([...attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((m) => [m[1], m[2] ?? true]));
   const b = bilder[a.name];
@@ -71,7 +104,7 @@ function seite(quelltext, datei) {
   const m = quelltext.match(/^<!--(\{[\s\S]*?\})-->\s*/);
   if (!m) throw new Error(`${datei}: JSON-Kopf fehlt`);
   const kopf = JSON.parse(m[1]);
-  let inhalt = quelltext.slice(m[0].length).replace(/<bild\s+([^>]*?)\s*\/?>/g, (_, attrs) => bild(attrs));
+  let inhalt = fuellen(quelltext.slice(m[0].length)).replace(/<bild\s+([^>]*?)\s*\/?>/g, (_, attrs) => bild(attrs));
 
   const url = DOMAIN + kopf.pfad;
   const krumen = [{ name: "Start", pfad: "/" }, ...(kopf.pfad === "/" ? [] : [{ name: kopf.krumen ?? kopf.h1, pfad: kopf.pfad }])];

@@ -11,15 +11,15 @@
   <bild name="wuerm" alt="" sizes="100vw" eager klasse="held__streifen">
   <div class="held__innen">
     <div class="held__text">
-      <h1 id="held-titel">Praxis für Osteopathie und Physiotherapie</h1>
-      <p class="held__namen">Petra Bruch &amp; Anja Wiehl</p>
-      <p class="held__unter">Professionalität und entspannte Atmosphäre, direkt an der Würm in Stockdorf.</p>
+      <h1 id="held-titel">{{t:start.titel}}</h1>
+      <p class="held__namen">{{t:start.namen}}</p>
+      <p class="held__unter">{{t:start.unter}}</p>
     </div>
     <figure class="held__portraet">
       <bild name="team" alt="Petra Bruch (links) und Anja Wiehl (rechts) lächelnd zwischen zwei Bäumen an der Würm" sizes="(min-width: 960px) 520px, 100vw" eager>
     </figure>
     <div class="knoepfe held__knoepfe">
-      <a class="knopf knopf--voll knopf--anruf" href="tel:+498942759875"><span class="knopf__symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg></span>Termin telefonisch vereinbaren</a>
+      <a class="knopf knopf--voll knopf--anruf" href="tel:{{tel:praxis.telefon}}"><span class="knopf__symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg></span>Termin telefonisch vereinbaren</a>
       <a class="knopf knopf--rand" href="/kontakt-anfahrt/">Anfahrt</a>
     </div>
   </div>
@@ -27,10 +27,9 @@
 
 <section class="willkommen spalte" aria-labelledby="willkommen-titel">
   <div class="willkommen__text">
-    <h2 id="willkommen-titel">Willkommen in unserer Praxis</h2>
-    <p>Unsere liebevoll gestaltete Praxis liegt direkt an der Würm. In diesem Wohlfühlambiente bieten wir seit 2013 professionelle Behandlung für Erwachsene und Kinder.</p>
-    <p>Bitte kontaktieren Sie uns, wir freuen uns auf Sie!</p>
-    <p class="gruss">Petra Bruch &amp; Anja Wiehl</p>
+    <h2 id="willkommen-titel">{{t:start.willkommen_titel}}</h2>
+    {{p:start.willkommen_text}}
+    <p class="gruss">{{t:start.gruss}}</p>
   </div>
   <figure class="willkommen__bild">
     <bild name="gespraech" alt="Petra Bruch und Anja Wiehl im Gespräch zwischen Bäumen am Ufer der Würm" sizes="(min-width: 960px) 520px, 100vw">
@@ -39,27 +38,27 @@
 
 <section class="angebot" aria-labelledby="angebot-titel">
   <div class="spalte">
-    <h2 id="angebot-titel">Unsere Schwerpunkte</h2>
+    <h2 id="angebot-titel">{{t:start.schwerpunkte_titel}}</h2>
     <ul class="angebot__liste">
       <li>
         <a class="angebot__eintrag" href="/osteopathie/">
           <bild name="skulptur" alt="" sizes="(min-width: 960px) 160px, 96px" klasse="angebot__bild">
-          <span class="angebot__titel">Osteopathie</span>
-          <span class="angebot__text">Ein ganzheitliches Behandlungskonzept, das mit den Händen ausgeführt wird.</span>
+          <span class="angebot__titel">{{t:start.osteopathie.titel}}</span>
+          <span class="angebot__text">{{t:start.osteopathie.text}}</span>
         </a>
       </li>
       <li>
         <a class="angebot__eintrag" href="/osteopathie/#kinderosteopathie">
           <bild name="baer" alt="" sizes="(min-width: 960px) 160px, 96px" klasse="angebot__bild">
-          <span class="angebot__titel">Kinderosteopathie</span>
-          <span class="angebot__text">Für Säuglinge, Kinder und Jugendliche, mit besonderem Wissen über Geburt und Entwicklung.</span>
+          <span class="angebot__titel">{{t:start.kinderosteopathie.titel}}</span>
+          <span class="angebot__text">{{t:start.kinderosteopathie.text}}</span>
         </a>
       </li>
       <li>
         <a class="angebot__eintrag" href="/physiotherapie/">
           <bild name="praxis-raum" alt="" sizes="(min-width: 960px) 160px, 96px" klasse="angebot__bild">
-          <span class="angebot__titel">Physiotherapie</span>
-          <span class="angebot__text">Krankengymnastik, Manuelle Therapie, Lymphdrainage und Kinesiologisches Taping.</span>
+          <span class="angebot__titel">{{t:start.physiotherapie.titel}}</span>
+          <span class="angebot__text">{{t:start.physiotherapie.text}}</span>
         </a>
       </li>
     </ul>
@@ -67,8 +66,8 @@
 </section>
 
 <section class="praxis spalte" aria-labelledby="praxis-titel">
-  <h2 id="praxis-titel">Die Praxis</h2>
-  <p class="praxis__text">Helle Räume mit Blick ins Grüne, direkt an der Würm.</p>
+  <h2 id="praxis-titel">{{t:start.praxis_titel}}</h2>
+  <p class="praxis__text">{{t:start.praxis_text}}</p>
   <div class="praxis__bilder">
     <figure>
       <bild name="praxis-raum" alt="Behandlungsraum mit Behandlungsliege, Gymnastikball und großem Fenster zum Garten" sizes="(min-width: 960px) 620px, 100vw">
@@ -81,11 +80,11 @@
 
 <section class="kontaktband" aria-labelledby="kontakt-titel">
   <div class="spalte kontaktband__innen">
-    <h2 id="kontakt-titel">Termine und Fragen</h2>
-    <p>Rufen Sie uns an oder schreiben Sie uns eine E-Mail.</p>
+    <h2 id="kontakt-titel">{{t:start.kontakt_titel}}</h2>
+    <p>{{t:start.kontakt_text}}</p>
     <div class="kontaktband__wege">
-      <a class="kontaktweg" href="tel:+498942759875"><span class="kontaktweg__art">Telefon</span><span class="kontaktweg__wert">089 42759875</span></a>
-      <a class="kontaktweg" href="mailto:praxis.stockdorf@gmail.com"><span class="kontaktweg__art">E-Mail</span><span class="kontaktweg__wert">praxis.stockdorf@gmail.com</span></a>
+      <a class="kontaktweg" href="tel:{{tel:praxis.telefon}}"><span class="kontaktweg__art">Telefon</span><span class="kontaktweg__wert">{{t:praxis.telefon}}</span></a>
+      <a class="kontaktweg" href="mailto:{{t:praxis.email}}"><span class="kontaktweg__art">E-Mail</span><span class="kontaktweg__wert">{{t:praxis.email}}</span></a>
       <a class="kontaktweg" href="/kontakt-anfahrt/"><span class="kontaktweg__art">Adresse</span><span class="kontaktweg__wert">Grubmühl 22, 82131 Stockdorf</span></a>
     </div>
   </div>

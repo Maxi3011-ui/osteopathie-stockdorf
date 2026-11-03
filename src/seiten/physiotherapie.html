@@ -7,12 +7,12 @@
 }-->
 <header class="seitenkopf spalte">
   <h1>Physiotherapie</h1>
-  <p class="seitenkopf__unter">Krankengymnastik, Manuelle Therapie, Lymphdrainage und Taping</p>
+  <p class="seitenkopf__unter">{{t:physiotherapie.unter}}</p>
 </header>
 
 <div class="spalte">
   <aside class="hinweis" aria-label="Hinweis zur Abrechnung">
-    <p><strong>Bitte beachten Sie:</strong> Wir haben keine Kassenzulassung für Physiotherapie und können deshalb nur Privatrezepte abrechnen.</p>
+    <p>{{t:physiotherapie.hinweis}}</p>
   </aside>
 </div>
 
@@ -20,23 +20,11 @@
   <div class="fliesstext">
     <h2 id="leistungen" class="nur-vorleser">Unsere Leistungen</h2>
     <dl class="leistungen">
-      <div>
-        <dt>Krankengymnastik / Physiotherapie</dt>
-        <dd>Die Physiotherapie beinhaltet gezielte Maßnahmen zum Erhalt bzw. zur Wiederherstellung der Bewegungs- und Funktionsfähigkeit des Körpers.</dd>
+{{#physiotherapie.leistungen}}      <div>
+        <dt>{{t:.titel}}</dt>
+        <dd>{{t:.text}}</dd>
       </div>
-      <div>
-        <dt>Manuelle Therapie</dt>
-        <dd>Die Manuelle Therapie ist ein ganzheitliches Behandlungskonzept bei Funktions- und Strukturstörungen des Bewegungsapparates.</dd>
-      </div>
-      <div>
-        <dt>Manuelle Lymphdrainage</dt>
-        <dd>Die Manuelle Lymphdrainage ist eine sehr sanfte Behandlungsform zur Therapie von Lymphstau.</dd>
-      </div>
-      <div>
-        <dt>Kinesiologisches Taping</dt>
-        <dd>Kinesiologisches Taping nimmt Einfluss auf die Haut, die Muskulatur, das Nervensystem und das Lymphsystem.</dd>
-      </div>
-    </dl>
+{{/physiotherapie.leistungen}}    </dl>
   </div>
   <figure class="text-bild__bild">
     <bild name="praxis-raum" alt="Behandlungsraum mit Behandlungsliege, Gymnastikball und großem Fenster zum Garten" sizes="(min-width: 960px) 480px, 100vw">
@@ -46,6 +34,6 @@
 <section class="kontaktband kontaktband--knapp" aria-labelledby="termin">
   <div class="spalte kontaktband__innen">
     <h2 id="termin">Termin vereinbaren</h2>
-    <p>Rufen Sie uns an unter <a href="tel:+498942759875">089 42759875</a> oder schreiben Sie an <a href="mailto:praxis.stockdorf@gmail.com">praxis.stockdorf@gmail.com</a>.</p>
+    <p>Rufen Sie uns an unter <a href="tel:{{tel:praxis.telefon}}">{{t:praxis.telefon}}</a> oder schreiben Sie an <a href="mailto:{{t:praxis.email}}">{{t:praxis.email}}</a>.</p>
   </div>
 </section>
