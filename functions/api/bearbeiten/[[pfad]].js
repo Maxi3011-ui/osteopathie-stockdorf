@@ -110,7 +110,7 @@ export async function onRequest({ request, env, params }) {
 
   if (weg === "anmelden" && request.method === "POST") {
     const { passwort } = await request.json().catch(() => ({}));
-    if (typeof passwort !== "string" || !(await gleich(passwort, env.BEARBEITEN_PASSWORT))) {
+    if (typeof passwort !== "string" || !(await gleich(passwort.trim(), String(env.BEARBEITEN_PASSWORT).trim()))) {
       await new Promise((r) => setTimeout(r, 1200)); // bremst Raten
       return antwort({ fehler: "Passwort falsch" }, 401);
     }
