@@ -26,16 +26,25 @@
     "praxis_titel": "Die Praxis",
     "praxis_text": "Helle Räume mit Blick ins Grüne, direkt an der Würm.",
     "kontakt_titel": "Termine und Fragen",
-    "kontakt_text": "Rufen Sie uns an oder schreiben Sie uns eine E-Mail."
+    "kontakt_text": "Rufen Sie uns an oder schreiben Sie uns eine E-Mail. TEST"
   },
   "team": {
     "unter": "Petra Bruch & Anja Wiehl",
     "petra": {
       "beruf": "Heilpraktikerin, Osteopathin und Kinderosteopathin",
       "werdegang": [
-        { "zeit": "1995–1998", "text": "Ausbildung zur Heilpraktikerin" },
-        { "zeit": "2010–2015", "text": "Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München" },
-        { "zeit": "2015–2017", "text": "Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München" }
+        {
+          "zeit": "1995–1998",
+          "text": "Ausbildung zur Heilpraktikerin"
+        },
+        {
+          "zeit": "2010–2015",
+          "text": "Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München"
+        },
+        {
+          "zeit": "2015–2017",
+          "text": "Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München"
+        }
       ],
       "fortbildungen": [],
       "mitglied": "Mitglied im Verband der Osteopathen Deutschland (VOD)"
@@ -43,9 +52,18 @@
     "anja": {
       "beruf": "Physiotherapeutin mit Ausbildung in Osteopathie und Kinderosteopathie",
       "werdegang": [
-        { "zeit": "1998–2002", "text": "Ausbildung zur staatlich anerkannten Physiotherapeutin" },
-        { "zeit": "2010–2015", "text": "Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München" },
-        { "zeit": "2015–2017", "text": "Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München" }
+        {
+          "zeit": "1998–2002",
+          "text": "Ausbildung zur staatlich anerkannten Physiotherapeutin"
+        },
+        {
+          "zeit": "2010–2015",
+          "text": "Abgeschlossene Ausbildung zur Osteopathin an der Osteopathieakademie München"
+        },
+        {
+          "zeit": "2015–2017",
+          "text": "Abgeschlossene Ausbildung zur Kinderosteopathin an der Osteopathieakademie München"
+        }
       ],
       "fortbildungen": [
         "Manuelle Lymphdrainage",
@@ -68,10 +86,22 @@
     "unter": "Krankengymnastik, Manuelle Therapie, Lymphdrainage und Taping",
     "hinweis": "**Bitte beachten Sie:** Wir haben keine Kassenzulassung für Physiotherapie und können deshalb nur Privatrezepte abrechnen.",
     "leistungen": [
-      { "titel": "Krankengymnastik / Physiotherapie", "text": "Die Physiotherapie beinhaltet gezielte Maßnahmen zum Erhalt bzw. zur Wiederherstellung der Bewegungs- und Funktionsfähigkeit des Körpers." },
-      { "titel": "Manuelle Therapie", "text": "Die Manuelle Therapie ist ein ganzheitliches Behandlungskonzept bei Funktions- und Strukturstörungen des Bewegungsapparates." },
-      { "titel": "Manuelle Lymphdrainage", "text": "Die Manuelle Lymphdrainage ist eine sehr sanfte Behandlungsform zur Therapie von Lymphstau." },
-      { "titel": "Kinesiologisches Taping", "text": "Kinesiologisches Taping nimmt Einfluss auf die Haut, die Muskulatur, das Nervensystem und das Lymphsystem." }
+      {
+        "titel": "Krankengymnastik / Physiotherapie",
+        "text": "Die Physiotherapie beinhaltet gezielte Maßnahmen zum Erhalt bzw. zur Wiederherstellung der Bewegungs- und Funktionsfähigkeit des Körpers."
+      },
+      {
+        "titel": "Manuelle Therapie",
+        "text": "Die Manuelle Therapie ist ein ganzheitliches Behandlungskonzept bei Funktions- und Strukturstörungen des Bewegungsapparates."
+      },
+      {
+        "titel": "Manuelle Lymphdrainage",
+        "text": "Die Manuelle Lymphdrainage ist eine sehr sanfte Behandlungsform zur Therapie von Lymphstau."
+      },
+      {
+        "titel": "Kinesiologisches Taping",
+        "text": "Kinesiologisches Taping nimmt Einfluss auf die Haut, die Muskulatur, das Nervensystem und das Lymphsystem."
+      }
     ]
   },
   "kontakt": {
