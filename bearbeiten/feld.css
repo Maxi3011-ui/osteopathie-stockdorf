@@ -1,21 +1,14 @@
 /* Wird von der Bearbeiten-Seite in die Website im Rahmen geladen: zeigt, was man ändern kann. */
 [data-feld] {
-  cursor: text;
+  cursor: pointer;
   border-radius: 4px;
   outline: 1.5px dashed rgb(189 80 132 / 0);
   outline-offset: 3px;
   transition: outline-color 0.15s, background-color 0.15s;
 }
 [data-feld]:hover { outline-color: rgb(189 80 132 / 0.55); }
-[data-feld]:focus {
-  outline: 2px solid #bd5084;
-  background: rgb(255 255 255 / 0.92);
-  color: #2a2226;
-}
-/* Beim Tippen: Rohtext mit Zeilenumbrüchen, **fett** und [Link](…) sichtbar. */
-[data-feld].wird-bearbeitet { white-space: pre-wrap; display: inline-block; max-width: 100%; }
-[data-feld][data-art="p"].wird-bearbeitet { display: block; }
-[data-feld].ist-leer:not(:focus)::before { content: "Text eingeben"; opacity: 0.45; font-style: italic; }
+[data-feld]:focus-visible, [data-feld].wird-bearbeitet { outline: 2px solid #bd5084; }
+[data-feld].ist-leer::before { content: "Text eingeben"; opacity: 0.45; font-style: italic; }
 /* Leere Felder brauchen Fläche zum Antippen. */
 [data-feld]:empty { display: inline-block; min-width: 6em; min-height: 1.2em; }
 

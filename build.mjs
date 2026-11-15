@@ -192,6 +192,18 @@ for (const datei of (await readdir("src/seiten")).filter((d) => d.endsWith(".htm
 await cp("bearbeiten", `${DIST}/bearbeiten`, { recursive: true });
 await cp("src/format.mjs", `${DIST}/bearbeiten/format.js`);
 await cp("src/design.mjs", `${DIST}/bearbeiten/design.js`);
+// Cloudflare lässt Browser Skripte stundenlang zwischenspeichern: Bearbeiten-Dateien mit ?v=Prüfsumme verlinken.
+{
+  const dateien = ["editor.js", "editor.css", "feld.css", "format.js", "design.js"];
+  const summe = createHash("sha256");
+  for (const d of dateien) summe.update(await readFile(`${DIST}/bearbeiten/${d}`));
+  const v = summe.digest("hex").slice(0, 10);
+  for (const d of ["index.html", "editor.js"]) {
+    let text = await readFile(`${DIST}/bearbeiten/${d}`, "utf8");
+    for (const z of dateien) text = text.replaceAll(`/bearbeiten/${z}"`, `/bearbeiten/${z}?v=${v}"`);
+    await writeFile(`${DIST}/bearbeiten/${d}`, text);
+  }
+}
 
 sitemap.sort((a, b) => a.pfad.length - b.pfad.length);
 const heute = new Date().toISOString().slice(0, 10);

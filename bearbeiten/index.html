@@ -43,10 +43,37 @@
     <div class="design__gruppe"><h2>Überschriften</h2><p>&nbsp;</p><div class="design__wahl" id="wahl-ueberschriften"></div></div>
     <button class="knopf knopf--leise design__zu" id="design-zu" type="button">Fertig</button>
   </section>
-  <p class="tipp" id="tipp"><span>Tippe auf einen Text und schreib einfach darüber. Mit <strong>Speichern</strong> ist es nach etwa einer Minute online.</span>
+  <p class="tipp" id="tipp"><span>Tippe auf einen Text, dann öffnet sich ein Fenster zum Ändern. Mit <strong>Speichern</strong> ist es nach etwa einer Minute online.</span>
     <button class="tipp__zu" id="tipp-zu" type="button" aria-label="Hinweis schließen">×</button></p>
   <iframe class="rahmen" id="rahmen" title="Vorschau der Website zum Bearbeiten"></iframe>
 </div>
+
+<dialog class="fenster" id="fenster" aria-labelledby="fenster-titel">
+  <form method="dialog" class="fenster__inhalt">
+    <h2 id="fenster-titel">Text bearbeiten</h2>
+    <div class="fenster__leiste" role="toolbar" aria-label="Format">
+      <button type="button" data-format="fett"><b>F</b> Fett</button>
+      <button type="button" data-format="kursiv"><i>K</i> Kursiv</button>
+      <button type="button" data-format="link">Link</button>
+    </div>
+    <div class="fenster__link" id="fenster-link" hidden>
+      <label for="link-adresse">Adresse</label>
+      <input id="link-adresse" type="text" inputmode="url" autocomplete="off" placeholder="z. B. www.beispiel.de">
+      <button type="button" class="knopf knopf--leise" id="link-einfuegen">Einfügen</button>
+    </div>
+    <textarea id="fenster-text" aria-labelledby="fenster-titel" spellcheck="true"></textarea>
+    <p class="fenster__hinweis" id="fenster-hinweis"></p>
+    <div class="fenster__liste" id="fenster-liste" hidden>
+      <button type="button" data-aktion="hoch">↑ Nach oben</button>
+      <button type="button" data-aktion="runter">↓ Nach unten</button>
+      <button type="button" data-aktion="weg" class="fenster__loeschen">Eintrag löschen</button>
+    </div>
+    <div class="fenster__fuss">
+      <button type="button" class="knopf knopf--leise" id="fenster-abbrechen">Abbrechen</button>
+      <button type="submit" class="knopf knopf--voll">Fertig</button>
+    </div>
+  </form>
+</dialog>
 
 <main class="anmelden" id="laden"><p>Einen Moment …</p></main>
 </body>

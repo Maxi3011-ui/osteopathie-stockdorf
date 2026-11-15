@@ -197,123 +197,116 @@ function zeigen(el) {
 
 function feldEinrichten(el) {
   if (!el.dataset.bereit) {
-    try { el.contentEditable = "plaintext-only"; } catch {}
-    if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
-    el.spellcheck = true;
-    el.setAttribute("role", "textbox");
-    if (el.dataset.art === "p") el.setAttribute("aria-multiline", "true");
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `${feldName(el.dataset.feld)} bearbeiten`);
     el.dataset.bereit = "1";
   }
   zeigen(el);
 }
 
-// Rohtext zeigen, wenn das gerenderte HTML anders aussieht (Absätze, **fett**, Links).
-const brauchtRohtext = (el, roh) => el.dataset.art === "p" || /\*\*|\]\(|\n/.test(roh);
-
-function cursorImText(el) {
-  const sel = el.ownerDocument.getSelection();
-  if (!sel.rangeCount || !el.contains(sel.anchorNode)) return null;
-  const vorher = (wurzel) => {
-    const r = el.ownerDocument.createRange();
-    r.selectNodeContents(wurzel);
-    r.setEnd(sel.anchorNode, sel.anchorOffset);
-    return r.toString().length;
-  };
-  if (el.dataset.art !== "p") return vorher(el);
-  const absatz = sel.anchorNode.nodeType === 1 ? sel.anchorNode.closest("p") : sel.anchorNode.parentElement?.closest("p");
-  const alle = [...el.querySelectorAll("p")];
-  const i = alle.indexOf(absatz);
-  if (i < 0) return null;
-  return alle.slice(0, i).reduce((n, p) => n + p.textContent.length + 2, 0) + vorher(absatz);
+const NAMEN = { titel: "Überschrift", text: "Text", zeit: "Zeitraum", beruf: "Beruf", unter: "Unterzeile", telefon: "Telefonnummer", email: "E-Mail-Adresse", mitglied: "Mitgliedschaft", namen: "Namen", gruss: "Gruß", hinweis: "Hinweis" };
+function feldName(pfad) {
+  const letzt = pfad.split(".").at(-1);
+  if (/^(\d+|__)$/.test(letzt)) return "Eintrag";
+  if (letzt.endsWith("_titel")) return "Überschrift";
+  if (letzt.endsWith("_text")) return "Text";
+  return NAMEN[letzt] ?? "Text";
 }
 
-function cursorSetzen(el, pos) {
-  const doc = el.ownerDocument;
-  const knoten = el.firstChild;
-  const r = doc.createRange();
-  if (knoten?.nodeType === 3) r.setStart(knoten, Math.min(pos ?? knoten.length, knoten.length));
-  else r.selectNodeContents(el), r.collapse(false);
-  r.collapse(true);
-  const sel = doc.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(r);
-}
+// ---------- Textfenster (wie in Word: Text, Fett, Kursiv, Link) ----------
+const fenster = $("fenster");
+const fensterText = $("fenster-text");
+let fensterFeld = null;
+let fensterVorher = "";
 
-function fokusRein(e) {
-  const el = e.target.closest?.("[data-feld]");
-  if (!el) return;
-  werkzeugZeigen(el.closest("[data-liste]"));
-  const roh = String(holen(el.dataset.feld) ?? "");
-  if (!brauchtRohtext(el, roh) || el.classList.contains("wird-bearbeitet")) return;
-  // Erst nach dem Klick steht der Cursor fest; dann auf den Rohtext umschalten und die Stelle übernehmen.
-  requestAnimationFrame(() => {
-    if (el.ownerDocument.activeElement !== el) return;
-    const formatiert = /\*\*|\]\(/.test(roh);
-    const pos = formatiert ? null : cursorImText(el);
-    el.classList.add("wird-bearbeitet");
-    el.textContent = el.dataset.art === "p" ? roh.split(/\n\s*\n/).map((a) => a.trim()).filter(Boolean).join("\n\n") : roh;
-    cursorSetzen(el, pos);
-  });
-}
-
-function fokusRaus(e) {
-  const el = e.target.closest?.("[data-feld]");
-  if (!el) return;
-  el.classList.remove("wird-bearbeitet");
-  zeigen(el);
-}
-
-// Text aus dem Feld lesen. Nicht innerText: das liefert z. B. Großbuchstaben aus text-transform mit.
-function textAus(el) {
-  let s = "";
-  const lauf = (knoten) => {
-    for (const k of knoten.childNodes) {
-      if (k.nodeType === 3) s += k.data;
-      else if (k.nodeName === "BR") s += "\n";
-      else if (k.nodeType === 1) {
-        if (/^(DIV|P)$/.test(k.nodeName) && s && !s.endsWith("\n")) s += "\n";
-        lauf(k);
-      }
-    }
-  };
-  lauf(el);
-  return s;
-}
-
-function eingabe(e) {
-  const el = e.target.closest?.("[data-feld]");
-  if (!el) return;
-  // Vom Browser eingefügte geschützte Leerzeichen (am Ende, neben Leerzeichen) zurück in normale; gewollte wie in „e. V.“ bleiben.
-  let text = textAus(el).replace(/\u00a0(?= |$)|(?<= )\u00a0/g, " ");
-  if (el.dataset.art === "p") text = text.replace(/\n+$/, "");
-  else if (!el.classList.contains("wird-bearbeitet")) text = text.replace(/\s*\n\s*/g, " ");
-  setzen(el.dataset.feld, text);
-  el.classList.toggle("ist-leer", !text.trim());
-  for (const anderes of el.ownerDocument.querySelectorAll(`[data-feld="${CSS.escape(el.dataset.feld)}"]`)) {
-    if (anderes !== el) zeigen(anderes);
+function fensterOeffnen(el) {
+  if (fenster.open) return;
+  fensterFeld = el;
+  const pfad = el.dataset.feld;
+  const istP = el.dataset.art === "p";
+  fensterVorher = String(holen(pfad) ?? "");
+  $("fenster-titel").textContent = `${feldName(pfad)} bearbeiten`;
+  fensterText.value = istP ? fensterVorher.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).join("\n\n") : fensterVorher;
+  fensterText.rows = istP ? 9 : 3;
+  $("fenster-hinweis").textContent = istP ? "Eine leere Zeile beginnt einen neuen Absatz." : "Mit Enter bist du fertig.";
+  $("fenster-link").hidden = true;
+  const eintrag = el.closest("[data-liste]");
+  $("fenster-liste").hidden = !eintrag;
+  if (eintrag) {
+    const i = Number(eintrag.dataset.index);
+    const anzahl = eintraegeVon(el.ownerDocument, eintrag.dataset.liste).length;
+    $("fenster-liste").querySelector('[data-aktion="hoch"]').disabled = i === 0;
+    $("fenster-liste").querySelector('[data-aktion="runter"]').disabled = i === anzahl - 1;
   }
+  el.classList.add("wird-bearbeitet");
+  el.scrollIntoView({ block: matchMedia("(min-width: 900px)").matches ? "center" : "start", behavior: "smooth" });
+  fenster.showModal();
+  fensterText.focus();
+  fensterText.setSelectionRange(fensterText.value.length, fensterText.value.length);
+}
+
+function uebernehmen(wert) {
+  if (!fensterFeld) return;
+  const pfad = fensterFeld.dataset.feld;
+  setzen(pfad, fensterFeld.dataset.art === "p" ? wert : wert.replace(/\s*\n\s*/g, " "));
+  for (const el of fensterFeld.ownerDocument.querySelectorAll(`[data-feld="${CSS.escape(pfad)}"]`)) zeigen(el);
   standAktualisieren();
 }
 
-function taste(e) {
-  tastenkuerzel(e);
-  const el = e.target.closest?.("[data-feld]");
-  if (!el) return;
-  if (e.key === "Escape") el.blur();
-  // Einzeilige Texte: Enter beendet die Eingabe statt eine neue Zeile zu machen.
-  if (e.key === "Enter" && el.dataset.art !== "p" && !el.classList.contains("wird-bearbeitet")) {
-    e.preventDefault();
-    el.blur();
-  }
+function umschliessen(zeichen, platzhalter) {
+  const [a, b] = [fensterText.selectionStart, fensterText.selectionEnd];
+  const auswahl = fensterText.value.slice(a, b) || platzhalter;
+  fensterText.setRangeText(`${zeichen}${auswahl}${zeichen}`, a, b, "end");
+  fensterText.setSelectionRange(a + zeichen.length, a + zeichen.length + auswahl.length);
+  fensterText.focus();
+  uebernehmen(fensterText.value);
 }
 
-function einfuegen(e) {
-  const el = e.target.closest?.("[data-feld]");
-  if (!el) return;
-  e.preventDefault();
-  let text = e.clipboardData.getData("text/plain");
-  if (el.dataset.art !== "p" && !el.classList.contains("wird-bearbeitet")) text = text.replace(/\s*\n\s*/g, " ");
-  el.ownerDocument.execCommand("insertText", false, text);
+fensterText.addEventListener("input", () => uebernehmen(fensterText.value));
+fensterText.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && fensterFeld?.dataset.art !== "p") {
+    e.preventDefault();
+    fenster.close();
+  }
+});
+for (const b of fenster.querySelectorAll("[data-format]")) {
+  b.addEventListener("click", () => {
+    if (b.dataset.format === "fett") umschliessen("**", "fetter Text");
+    else if (b.dataset.format === "kursiv") umschliessen("*", "kursiver Text");
+    else {
+      $("fenster-link").hidden = false;
+      $("link-adresse").focus();
+    }
+  });
+}
+$("link-einfuegen").addEventListener("click", () => {
+  let adresse = $("link-adresse").value.trim();
+  if (!adresse) return;
+  if (!/^(https?:\/\/|mailto:|tel:|\/)/.test(adresse)) adresse = adresse.includes("@") ? `mailto:${adresse}` : `https://${adresse}`;
+  const [a, b] = [fensterText.selectionStart, fensterText.selectionEnd];
+  const text = fensterText.value.slice(a, b) || "Linktext";
+  fensterText.setRangeText(`[${text}](${adresse})`, a, b, "end");
+  $("link-adresse").value = "";
+  $("fenster-link").hidden = true;
+  fensterText.focus();
+  uebernehmen(fensterText.value);
+});
+$("fenster-abbrechen").addEventListener("click", () => {
+  uebernehmen(fensterVorher);
+  fenster.close();
+});
+fenster.addEventListener("cancel", () => uebernehmen(fensterVorher));
+fenster.addEventListener("close", () => {
+  fensterFeld?.classList.remove("wird-bearbeitet");
+  fensterFeld = null;
+});
+for (const b of $("fenster-liste").querySelectorAll("[data-aktion]")) {
+  b.addEventListener("click", () => {
+    const eintrag = fensterFeld?.closest("[data-liste]");
+    fenster.close();
+    if (eintrag) werkzeugAktion(b.dataset.aktion, eintrag);
+  });
 }
 
 // ---------- Listen (Werdegang, Fortbildungen, Leistungen) ----------
@@ -359,7 +352,8 @@ function eintragNeu(doc, pfad) {
   holen(pfad).push(leer);
   abgleichen(doc, pfad);
   standAktualisieren();
-  eintraegeVon(doc, pfad).at(-1)?.querySelector("[data-feld]")?.focus();
+  const erstes = eintraegeVon(doc, pfad).at(-1)?.querySelector("[data-feld]");
+  if (erstes) fensterOeffnen(erstes);
 }
 
 let werkzeug = null;
@@ -404,8 +398,7 @@ function werkzeugZeigen(eintrag) {
   werkzeug.style.left = `${Math.max(8, Math.min(r.right + win.scrollX - breite, doc.documentElement.clientWidth - breite - 8))}px`;
 }
 
-function werkzeugAktion(art) {
-  const eintrag = werkzeugFuer;
+function werkzeugAktion(art, eintrag = werkzeugFuer) {
   if (!eintrag) return;
   const doc = eintrag.ownerDocument;
   const pfad = eintrag.dataset.liste;
@@ -436,6 +429,12 @@ function klick(e) {
     return;
   }
   if (!e.target.closest("[data-liste], .bearb-werkzeug")) werkzeugZeigen(null);
+  const feld = e.target.closest("[data-feld]");
+  if (feld) {
+    e.preventDefault();
+    fensterOeffnen(feld);
+    return;
+  }
   const link = e.target.closest("a[href]");
   if (!link) return;
   e.preventDefault();
@@ -458,11 +457,18 @@ rahmen.addEventListener("load", () => {
   for (const v of doc.querySelectorAll("template[data-vorlage]")) abgleichen(doc, v.dataset.vorlage);
   for (const el of doc.querySelectorAll("[data-feld]")) feldEinrichten(el);
   doc.addEventListener("click", klick, true);
-  doc.addEventListener("focusin", fokusRein);
-  doc.addEventListener("focusout", fokusRaus);
-  doc.addEventListener("input", eingabe);
-  doc.addEventListener("keydown", taste);
-  doc.addEventListener("paste", einfuegen);
+  doc.addEventListener("keydown", (e) => {
+    tastenkuerzel(e);
+    const feld = e.target.closest?.("[data-feld]");
+    if (feld && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      fensterOeffnen(feld);
+    }
+  });
+  doc.addEventListener("focusin", (e) => {
+    const eintrag = e.target.closest?.("[data-liste]");
+    if (eintrag) werkzeugZeigen(eintrag);
+  });
   doc.addEventListener("mouseover", (e) => {
     const eintrag = e.target.closest("[data-liste]");
     if (eintrag && eintrag !== werkzeugFuer) werkzeugZeigen(eintrag);
