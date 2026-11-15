@@ -6,7 +6,7 @@
 // Geheimnisse im Pages-Projekt: BEARBEITEN_PASSWORT, GITHUB_TOKEN (fein, nur Contents dieses Repos).
 // Optional BEARBEITEN_ZWEIG (Standard main), z. B. für Tests.
 
-import { gueltig } from "../../../src/design.mjs";
+import { gueltig, TEXTFARBEN } from "../../../src/design.mjs";
 
 const REPO = "Maxi3011-ui/osteopathie-stockdorf";
 const DATEI = "inhalt/texte.json";
@@ -107,7 +107,8 @@ export async function onRequest({ request, env, params }) {
   if (request.method === "POST") {
     // Nur Anfragen von dieser Website selbst.
     if (request.headers.get("Origin") !== new URL(request.url).origin) return antwort({ fehler: "Nicht erlaubt" }, 403);
-    if (Number(request.headers.get("Content-Length") ?? 0) > 200_000) return antwort({ fehler: "Zu groß" }, 413);
+    const grenze = weg === "bild" ? 8_000_000 : 200_000;
+    if (Number(request.headers.get("Content-Length") ?? 0) > grenze) return antwort({ fehler: "Das Bild ist zu groß." }, 413);
   }
 
   if (weg === "anmelden" && request.method === "POST") {
@@ -146,7 +147,23 @@ export async function onRequest({ request, env, params }) {
     }
     if (aktuell.sha !== daten.sha) return antwort({ fehler: "Inzwischen geändert" }, 409);
     try {
-      pruefen(daten.texte, aktuell.texte);
+      // Farben einzelner Texte getrennt prüfen: nur vorhandene Texte, nur erlaubte Farben.
+      const { farben = {}, bilder = {}, ...rest } = daten.texte;
+      const { farben: _alt, bilder: _altB, ...restAlt } = aktuell.texte;
+      if (!bilder || typeof bilder !== "object" || Array.isArray(bilder) || Object.keys(bilder).length > 50) throw new Error("Bilder");
+      for (const [name, b] of Object.entries(bilder)) {
+        const erlaubt = new Set(["datei", "aus", "alt"]);
+        if (!/^[a-z0-9-]{1,40}$/.test(name) || !b || typeof b !== "object" || Object.keys(b).some((k) => !erlaubt.has(k))) throw new Error("Bilder");
+        if (b.datei !== undefined && !/^[a-z0-9-]{1,80}\.jpg$/.test(b.datei)) throw new Error("Bilder");
+        if (b.aus !== undefined && typeof b.aus !== "boolean") throw new Error("Bilder");
+        if (b.alt !== undefined && (typeof b.alt !== "string" || b.alt.length > 300)) throw new Error("Bilder");
+      }
+      pruefen(rest, restAlt);
+      if (!farben || typeof farben !== "object" || Array.isArray(farben) || Object.keys(farben).length > 300) throw new Error("Farben");
+      for (const [pfad, farbe] of Object.entries(farben)) {
+        const ziel = pfad.split(".").reduce((w, t) => w?.[t], rest);
+        if (typeof ziel !== "string" || !(farbe in TEXTFARBEN)) throw new Error("Farben");
+      }
       if (daten.texte.design !== undefined && !gueltig(daten.texte.design)) throw new Error("Design");
       if (String(daten.texte.praxis.telefon).replace(/\D/g, "").length < 6) throw new Error("Bitte eine gültige Telefonnummer eintragen.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(daten.texte.praxis.email.trim())) throw new Error("Bitte eine gültige E-Mail-Adresse eintragen.");
@@ -166,6 +183,21 @@ export async function onRequest({ request, env, params }) {
     if (!r.ok) return antwort({ fehler: "Speichern hat nicht geklappt. Bitte noch einmal versuchen." }, 502);
     const d = await r.json();
     return antwort({ ok: true, sha: d.content.sha });
+  }
+
+  // Neues Foto: liegt danach in inhalt/bilder/, sichtbar erst, wenn die Texte (bilder.name.datei) gespeichert werden.
+  if (weg === "bild" && request.method === "POST") {
+    const { name, daten } = await request.json().catch(() => ({}));
+    if (typeof name !== "string" || !/^[a-z0-9-]{1,40}$/.test(name) || typeof daten !== "string") return antwort({ fehler: "Unvollständige Anfrage" }, 400);
+    const kopf = atob(daten.slice(0, 8));
+    if (kopf.charCodeAt(0) !== 0xff || kopf.charCodeAt(1) !== 0xd8) return antwort({ fehler: "Bitte ein Foto (JPG) hochladen." }, 422);
+    const datei = `${name}-${Date.now()}.jpg`;
+    const r = await github(env, `contents/inhalt/bilder/${datei}`, {
+      method: "PUT",
+      body: JSON.stringify({ message: `Bild hochgeladen: ${name} (Bearbeiten-Seite)`, content: daten, branch: env.BEARBEITEN_ZWEIG || "main" }),
+    });
+    if (!r.ok) return antwort({ fehler: "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen." }, 502);
+    return antwort({ ok: true, datei });
   }
 
   return antwort({ fehler: "Unbekannt" }, 404);

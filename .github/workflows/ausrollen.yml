@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build
       - run: npx --yes wrangler@4 pages deploy dist --project-name osteopathie-stockdorf --branch main --commit-dirty=true
         env:

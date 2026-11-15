@@ -91,32 +91,48 @@ function fuellen(vorlage, k = {}, markiert = false) {
     .replace(/\{\{(t|p|tel):([\w.]+|\.)\}\}/g, (_, art, pfad, pos, s) => {
       const w = wert(pfad, k);
       const html = art === "t" ? zeile(w) : art === "p" ? absaetze(w) : telefon(w);
-      if (!markiert || art === "tel" || imTag(s, pos)) return html;
-      return art === "t" ? `<span data-feld="${voll(pfad, k)}">${html}</span>` : `<div data-feld="${voll(pfad, k)}" data-art="p">${html}</div>`;
+      if (art === "tel" || imTag(s, pos)) return html;
+      const farbe = (texte.farben ?? {})[voll(pfad, k)];
+      const klasse = farbe ? ` class="tf-${farbe}"` : "";
+      if (!markiert) return farbe ? (art === "t" ? `<span${klasse}>${html}</span>` : `<div${klasse}>${html}</div>`) : html;
+      return art === "t" ? `<span data-feld="${voll(pfad, k)}"${klasse}>${html}</span>` : `<div data-feld="${voll(pfad, k)}" data-art="p"${klasse}>${html}</div>`;
     });
 }
 const layoutQuelle = await readFile("src/layout.html", "utf8");
 const layout = fuellen(layoutQuelle);
 const layoutMarkiert = fuellen(layoutQuelle, {}, true);
 
-function bild(attrs) {
+// Ausgetauschte Bilder (Bearbeiten-Seite): inhalt/texte.json → bilder.name = { datei, aus, alt }.
+const BILD_WAHL = texte.bilder ?? {};
+function bild(attrs, markiert = false) {
   const a = Object.fromEntries([...attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((m) => [m[1], m[2] ?? true]));
-  const b = bilder[a.name];
+  const wahl = BILD_WAHL[a.name] ?? {};
+  const b = ersatzBilder[a.name] ?? bilder[a.name];
   if (!b) throw new Error(`Unbekanntes Bild: ${a.name}`);
+  const markierung = markiert ? ` data-bild="${a.name}"` : "";
+  if (wahl.aus) return markiert ? `<button type="button" class="bearb-bild-aus"${markierung}>Bild ausgeblendet – antippen zum Einblenden</button>` : "";
+  const datei = b.basis ?? a.name;
   const groesste = b.breiten.at(-1);
   const hoehe = Math.round(groesste * b.verh);
-  const set = (typ) => b.breiten.map((w) => `/assets/img/${a.name}-${w}.${typ} ${w}w`).join(", ");
+  const set = (typ) => b.breiten.map((w) => `/assets/img/${datei}-${w}.${typ} ${w}w`).join(", ");
   const sizes = a.sizes ?? "100vw";
   const laden = a.eager ? `fetchpriority="high"` : `loading="lazy" decoding="async"`;
   const klasse = a.klasse ? ` class="${a.klasse}"` : "";
-  return `<picture${klasse}><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><img src="/assets/img/${a.name}-${b.breiten[Math.min(1, b.breiten.length - 1)]}.jpg" srcset="${set("jpg")}" sizes="${sizes}" width="${groesste}" height="${hoehe}" alt="${esc(a.alt ?? "")}" ${laden}></picture>`;
+  const alt = wahl.alt?.trim() ? wahl.alt.trim() : a.alt ?? "";
+  return `<picture${klasse}${markierung}><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><img src="/assets/img/${datei}-${b.breiten[Math.min(1, b.breiten.length - 1)]}.jpg" srcset="${set("jpg")}" sizes="${sizes}" width="${groesste}" height="${hoehe}" alt="${esc(alt)}" ${laden}></picture>`;
 }
 
 function seite(quelltext, datei, markiert = false) {
   const m = quelltext.match(/^<!--(\{[\s\S]*?\})-->\s*/);
   if (!m) throw new Error(`${datei}: JSON-Kopf fehlt`);
   const kopf = JSON.parse(m[1]);
-  let inhalt = fuellen(quelltext.slice(m[0].length), {}, markiert).replace(/<bild\s+([^>]*?)\s*\/?>/g, (_, attrs) => bild(attrs));
+  let inhalt = fuellen(quelltext.slice(m[0].length), {}, markiert)
+    // Ausgeblendetes Bild, das allein in einer <figure> steht: die ganze <figure> weglassen.
+    .replace(/<figure([^>]*)>\s*<bild\s+([^>]*?)\s*\/?>\s*<\/figure>/g, (ganz, f, attrs) => {
+      const name = attrs.match(/name="([^"]+)"/)?.[1];
+      return !markiert && BILD_WAHL[name]?.aus ? "" : ganz;
+    })
+    .replace(/<bild\s+([^>]*?)\s*\/?>/g, (_, attrs) => bild(attrs, markiert));
 
   const url = DOMAIN + kopf.pfad;
   const krumen = [{ name: "Start", pfad: "/" }, ...(kopf.pfad === "/" ? [] : [{ name: kopf.krumen ?? kopf.h1, pfad: kopf.pfad }])];
@@ -163,6 +179,26 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 await cp("assets", `${DIST}/assets`, { recursive: true });
 await cp("statisch", DIST, { recursive: true });
+
+// Hochgeladene Ersatzbilder (inhalt/bilder/*.jpg) wie die übrigen in mehrere Größen umrechnen.
+const ersatzBilder = {};
+for (const [name, wahl] of Object.entries(BILD_WAHL)) {
+  if (!wahl.datei || wahl.aus) continue;
+  const { default: sharp } = await import("sharp");
+  const quelle = `inhalt/bilder/${wahl.datei}`;
+  const meta = await sharp(quelle).rotate().metadata();
+  const breiteRoh = meta.orientation >= 5 ? meta.height : meta.width;
+  const hoeheRoh = meta.orientation >= 5 ? meta.width : meta.height;
+  const basis = wahl.datei.replace(/\.jpg$/, "");
+  const ws = (bilder[name]?.breiten ?? [480, 800, 1200, 1800]).filter((w) => w <= breiteRoh);
+  if (!ws.length) ws.push(breiteRoh);
+  for (const w of ws) {
+    const b = sharp(quelle).rotate().resize({ width: w, withoutEnlargement: true });
+    await b.clone().avif({ quality: 52, effort: 4 }).toFile(`${DIST}/assets/img/${basis}-${w}.avif`);
+    await b.clone().jpeg({ quality: 78, mozjpeg: true, progressive: true }).toFile(`${DIST}/assets/img/${basis}-${w}.jpg`);
+  }
+  ersatzBilder[name] = { breiten: ws, verh: Math.round((hoeheRoh / breiteRoh) * 10000) / 10000, basis };
+}
 
 // CSS und JS mit Inhalts-Prüfsumme im Namen, damit /assets/* dauerhaft gecacht werden darf.
 const versioniert = {};

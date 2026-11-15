@@ -21,6 +21,24 @@ export const HAUPTFARBEN = {
 
 export const UEBERSCHRIFTEN = { gross: "GROSSBUCHSTABEN", normal: "Normal" };
 
+// Farben für einzelne Texte (inhalt/texte.json → farben: { "pfad": "schluessel" }).
+export const TEXTFARBEN = {
+  akzent: { name: "Akzentfarbe", farbe: "var(--rosa)", vorschau: null },
+  pflaume: { name: "Pflaume", farbe: "#6b1a42" },
+  dunkel: { name: "Dunkel", farbe: "#2a2226" },
+  grau: { name: "Grau", farbe: "#645b54" },
+  gruen: { name: "Dunkelgrün", farbe: "#3f5a3e" },
+  blau: { name: "Dunkelblau", farbe: "#2f4a6e" },
+  weiss: { name: "Weiß", farbe: "#ffffff" },
+};
+
+export function textfarbenCss() {
+  // In Knöpfen färbt die Wahl den ganzen Knopf (Hintergrund), die Schrift bleibt lesbar.
+  return Object.entries(TEXTFARBEN)
+    .map(([k, v]) => `.tf-${k}, .tf-${k} a { color: ${v.farbe}; }\n.knopf:has(> .tf-${k}) { background: ${v.farbe}; border-color: ${v.farbe}; color: ${k === "weiss" ? "#2a2226" : "#ffffff"}; }\n.knopf > .tf-${k} { color: inherit; }`)
+    .join("\n") + "\n.knopf:has(> [class*=\"tf-\"]):hover { filter: brightness(0.92); }\n";
+}
+
 export const STANDARD = { akzent: "altrosa", hauptfarbe: "taupe", ueberschriften: "gross" };
 
 export function gueltig(design) {
@@ -31,6 +49,7 @@ export function designCss(design = STANDARD) {
   const a = AKZENTE[design.akzent] ?? AKZENTE[STANDARD.akzent];
   const h = HAUPTFARBEN[design.hauptfarbe] ?? HAUPTFARBEN[STANDARD.hauptfarbe];
   let css = `/* Erzeugt aus inhalt/texte.json → design */\n:root { --rosa: ${a.rosa}; --rosa-tief: ${a.tief}; --rosa-hauch: ${a.hauch}; --band: ${h.band}; }\n`;
+  css += textfarbenCss();
   if (design.ueberschriften === "normal") css += "h1, h2 { text-transform: none; letter-spacing: 0.005em; }\n";
   return css;
 }

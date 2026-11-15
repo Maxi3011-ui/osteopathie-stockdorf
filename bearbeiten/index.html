@@ -43,7 +43,7 @@
     <div class="design__gruppe"><h2>Überschriften</h2><p>&nbsp;</p><div class="design__wahl" id="wahl-ueberschriften"></div></div>
     <button class="knopf knopf--leise design__zu" id="design-zu" type="button">Fertig</button>
   </section>
-  <p class="tipp" id="tipp"><span>Tippe auf einen Text, dann öffnet sich ein Fenster zum Ändern. Mit <strong>Speichern</strong> ist es nach etwa einer Minute online.</span>
+  <p class="tipp" id="tipp"><span>Tippe auf einen Text, einen Knopf oder ein Bild, dann öffnet sich ein Fenster zum Ändern. Mit <strong>Speichern</strong> ist es nach etwa einer Minute online.</span>
     <button class="tipp__zu" id="tipp-zu" type="button" aria-label="Hinweis schließen">×</button></p>
   <iframe class="rahmen" id="rahmen" title="Vorschau der Website zum Bearbeiten"></iframe>
 </div>
@@ -63,6 +63,10 @@
     </div>
     <textarea id="fenster-text" aria-labelledby="fenster-titel" spellcheck="true"></textarea>
     <p class="fenster__hinweis" id="fenster-hinweis"></p>
+    <div class="fenster__farben">
+      <span class="fenster__label">Farbe</span>
+      <div class="fenster__farbwahl" id="fenster-farben"></div>
+    </div>
     <div class="fenster__liste" id="fenster-liste" hidden>
       <button type="button" data-aktion="hoch">↑ Nach oben</button>
       <button type="button" data-aktion="runter">↓ Nach unten</button>
@@ -70,6 +74,26 @@
     </div>
     <div class="fenster__fuss">
       <button type="button" class="knopf knopf--leise" id="fenster-abbrechen">Abbrechen</button>
+      <button type="submit" class="knopf knopf--voll">Fertig</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="fenster" id="bildfenster" aria-labelledby="bild-titel">
+  <form method="dialog" class="fenster__inhalt">
+    <h2 id="bild-titel">Bild ändern</h2>
+    <img class="bildfenster__vorschau" id="bild-vorschau" alt="">
+    <div class="fenster__leiste">
+      <label class="knopf knopf--voll bildfenster__hoch">Neues Bild hochladen<input type="file" accept="image/*" id="bild-datei" hidden></label>
+      <button type="button" class="knopf knopf--leise" id="bild-aus">Bild ausblenden</button>
+      <button type="button" class="knopf knopf--leise" id="bild-original" hidden>Ursprüngliches Bild</button>
+    </div>
+    <p class="fenster__hinweis" id="bild-stand" role="status"></p>
+    <label class="fenster__label" for="bild-alt">Bildbeschreibung</label>
+    <input class="fenster__eingabe" id="bild-alt" type="text" placeholder="z. B. Behandlungsraum mit Liege und Blick in den Garten">
+    <p class="fenster__hinweis">Für Google und für Menschen, die nicht sehen können.</p>
+    <div class="fenster__fuss">
+      <button type="button" class="knopf knopf--leise" id="bild-abbrechen">Abbrechen</button>
       <button type="submit" class="knopf knopf--voll">Fertig</button>
     </div>
   </form>

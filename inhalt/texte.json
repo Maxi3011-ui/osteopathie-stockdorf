@@ -111,5 +111,12 @@
     "akzent": "altrosa",
     "hauptfarbe": "taupe",
     "ueberschriften": "gross"
-  }
+  },
+  "knoepfe": {
+    "anruf": "Termin telefonisch vereinbaren",
+    "anfahrt": "Anfahrt",
+    "karte": "Karte laden"
+  },
+  "bilder": {},
+  "farben": {}
 }

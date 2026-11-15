@@ -2,7 +2,7 @@
 // macht jeden Text mit data-feld direkt bearbeitbar und speichert inhalt/texte.json über
 // /api/bearbeiten/speichern (Pages Function → GitHub → GitHub Action rollt aus).
 import { zeile, absaetze } from "/bearbeiten/format.js";
-import { AKZENTE, HAUPTFARBEN, UEBERSCHRIFTEN, STANDARD } from "/bearbeiten/design.js";
+import { AKZENTE, HAUPTFARBEN, UEBERSCHRIFTEN, STANDARD, TEXTFARBEN } from "/bearbeiten/design.js";
 
 const SEITEN = [
   ["/", "Start"],
@@ -78,6 +78,8 @@ function oeffnen({ texte: t, sha: s }) {
   if (!offen()) {
     texte = t;
     texte.design = { ...STANDARD, ...(t.design ?? {}) };
+    texte.farben ??= {};
+    texte.bilder ??= {};
     gespeichert = JSON.stringify(texte);
   }
   designAufbauen();
@@ -193,6 +195,9 @@ function zeigen(el) {
   const v = String(holen(el.dataset.feld) ?? "");
   el.innerHTML = el.dataset.art === "p" ? absaetze(v) : zeile(v);
   el.classList.toggle("ist-leer", !v.trim());
+  for (const k of [...el.classList]) if (k.startsWith("tf-")) el.classList.remove(k);
+  const farbe = texte.farben?.[el.dataset.feld];
+  if (farbe) el.classList.add(`tf-${farbe}`);
 }
 
 function feldEinrichten(el) {
@@ -205,7 +210,7 @@ function feldEinrichten(el) {
   zeigen(el);
 }
 
-const NAMEN = { titel: "Überschrift", text: "Text", zeit: "Zeitraum", beruf: "Beruf", unter: "Unterzeile", telefon: "Telefonnummer", email: "E-Mail-Adresse", mitglied: "Mitgliedschaft", namen: "Namen", gruss: "Gruß", hinweis: "Hinweis" };
+const NAMEN = { anruf: "Knopf", anfahrt: "Knopf", karte: "Knopf", titel: "Überschrift", text: "Text", zeit: "Zeitraum", beruf: "Beruf", unter: "Unterzeile", telefon: "Telefonnummer", email: "E-Mail-Adresse", mitglied: "Mitgliedschaft", namen: "Namen", gruss: "Gruß", hinweis: "Hinweis" };
 function feldName(pfad) {
   const letzt = pfad.split(".").at(-1);
   if (/^(\d+|__)$/.test(letzt)) return "Eintrag";
@@ -239,12 +244,49 @@ function fensterOeffnen(el) {
     $("fenster-liste").querySelector('[data-aktion="hoch"]').disabled = i === 0;
     $("fenster-liste").querySelector('[data-aktion="runter"]').disabled = i === anzahl - 1;
   }
+  farbwahlAufbauen(pfad);
   el.classList.add("wird-bearbeitet");
   el.scrollIntoView({ block: matchMedia("(min-width: 900px)").matches ? "center" : "start", behavior: "smooth" });
   fenster.showModal();
   fensterText.focus();
   fensterText.setSelectionRange(fensterText.value.length, fensterText.value.length);
 }
+
+function farbwahlAufbauen(pfad) {
+  const ort = $("fenster-farben");
+  ort.replaceChildren();
+  const aktiv = texte.farben[pfad] ?? "";
+  const vorher = aktiv;
+  fensterFarbeVorher = vorher;
+  for (const [schluessel, v] of [["", { name: "Standard" }], ...Object.entries(TEXTFARBEN)]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.title = v.name;
+    b.setAttribute("aria-label", `Farbe ${v.name}`);
+    b.setAttribute("aria-pressed", String(schluessel === aktiv));
+    if (!schluessel) {
+      b.className = "ohne";
+      b.textContent = "Standard";
+    } else {
+      b.style.background = schluessel === "akzent" ? AKZENTE[texte.design.akzent].rosa : v.farbe;
+    }
+    b.addEventListener("click", () => {
+      farbeSetzen(pfad, schluessel);
+      for (const x of ort.children) x.setAttribute("aria-pressed", String(x === b));
+    });
+    ort.append(b);
+  }
+}
+
+function farbeSetzen(pfad, schluessel) {
+  if (schluessel) texte.farben[pfad] = schluessel;
+  else delete texte.farben[pfad];
+  const doc = rahmen.contentDocument;
+  for (const el of doc.querySelectorAll(`[data-feld="${CSS.escape(pfad)}"]`)) zeigen(el);
+  standAktualisieren();
+}
+
+let fensterFarbeVorher = "";
 
 function uebernehmen(wert) {
   if (!fensterFeld) return;
@@ -293,10 +335,14 @@ $("link-einfuegen").addEventListener("click", () => {
   uebernehmen(fensterText.value);
 });
 $("fenster-abbrechen").addEventListener("click", () => {
+  if (fensterFeld) farbeSetzen(fensterFeld.dataset.feld, fensterFarbeVorher);
   uebernehmen(fensterVorher);
   fenster.close();
 });
-fenster.addEventListener("cancel", () => uebernehmen(fensterVorher));
+fenster.addEventListener("cancel", () => {
+  if (fensterFeld) farbeSetzen(fensterFeld.dataset.feld, fensterFarbeVorher);
+  uebernehmen(fensterVorher);
+});
 fenster.addEventListener("close", () => {
   fensterFeld?.classList.remove("wird-bearbeitet");
   fensterFeld = null;
@@ -429,9 +475,17 @@ function klick(e) {
     return;
   }
   if (!e.target.closest("[data-liste], .bearb-werkzeug")) werkzeugZeigen(null);
+  const bildEl = e.target.closest("[data-bild]");
+  if (bildEl) {
+    e.preventDefault();
+    e.stopPropagation();
+    bildOeffnen(bildEl);
+    return;
+  }
   const feld = e.target.closest("[data-feld]");
   if (feld) {
     e.preventDefault();
+    e.stopPropagation(); // z. B. „Karte laden“ soll nicht die Karte laden, sondern das Fenster öffnen
     fensterOeffnen(feld);
     return;
   }
@@ -454,6 +508,7 @@ rahmen.addEventListener("load", () => {
   doc.head.append(css);
   werkzeugBauen(doc);
   designAnwenden(doc);
+  bilderAnwenden(doc);
   for (const v of doc.querySelectorAll("template[data-vorlage]")) abgleichen(doc, v.dataset.vorlage);
   for (const el of doc.querySelectorAll("[data-feld]")) feldEinrichten(el);
   doc.addEventListener("click", klick, true);
@@ -475,6 +530,137 @@ rahmen.addEventListener("load", () => {
   });
   doc.defaultView.addEventListener("resize", () => werkzeugFuer && werkzeugZeigen(werkzeugFuer));
 });
+
+// ---------- Bilder ----------
+const bildfenster = $("bildfenster");
+const vorschauUrls = {}; // hochgeladene Datei → Vorschau im Browser, bis sie online ist
+let bildName = null;
+let bildVorher = null;
+let bildAltOriginal = "";
+
+function bilderAnwenden(doc) {
+  if (!doc?.body) return;
+  for (const el of doc.querySelectorAll("[data-bild]")) {
+    const w = texte.bilder?.[el.dataset.bild] ?? {};
+    el.classList.toggle("bearb-ausgeblendet", !!w.aus && el.tagName === "PICTURE");
+    if (el.tagName !== "PICTURE") continue;
+    if (el.dataset.original === undefined) el.dataset.original = el.innerHTML;
+    const url = w.datei && vorschauUrls[w.datei];
+    if (url) el.innerHTML = `<img src="${url}" alt="">`;
+    else if (el.innerHTML !== el.dataset.original) el.innerHTML = el.dataset.original;
+  }
+}
+
+function bildKnoepfe() {
+  const w = texte.bilder[bildName] ?? {};
+  $("bild-aus").textContent = w.aus ? "Wieder einblenden" : "Bild ausblenden";
+  $("bild-original").hidden = !w.datei;
+}
+
+function bildAufraeumen() {
+  const w = texte.bilder[bildName];
+  if (w && !w.datei && !w.aus && !w.alt) delete texte.bilder[bildName];
+}
+
+function bildOeffnen(el) {
+  if (bildfenster.open) return;
+  texte.bilder ??= {};
+  bildName = el.dataset.bild;
+  bildVorher = JSON.stringify(texte.bilder[bildName] ?? null);
+  const img = el.querySelector?.("img");
+  bildAltOriginal = el.dataset.alt ?? img?.getAttribute("alt") ?? "";
+  if (el.dataset.alt === undefined) el.dataset.alt = bildAltOriginal;
+  $("bild-vorschau").src = img?.currentSrc || img?.src || "";
+  $("bild-vorschau").hidden = !img;
+  $("bild-alt").value = texte.bilder[bildName]?.alt ?? bildAltOriginal;
+  $("bild-stand").textContent = "";
+  bildKnoepfe();
+  bildfenster.showModal();
+}
+
+const blobZuBase64 = (blob) => new Promise((ok, fehler) => {
+  const leser = new FileReader();
+  leser.onload = () => ok(String(leser.result).split(",")[1]);
+  leser.onerror = fehler;
+  leser.readAsDataURL(blob);
+});
+
+$("bild-datei").addEventListener("change", async (e) => {
+  const datei = e.target.files?.[0];
+  e.target.value = "";
+  if (!datei || !bildName) return;
+  const stand = $("bild-stand");
+  stand.textContent = "Bild wird vorbereitet …";
+  let blob;
+  try {
+    const bmp = await createImageBitmap(datei, { imageOrientation: "from-image" });
+    const faktor = Math.min(1, 2400 / bmp.width);
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * faktor);
+    c.height = Math.round(bmp.height * faktor);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.86));
+  } catch {
+    stand.textContent = "Dieses Bild lässt sich nicht lesen. Bitte ein Foto als JPG oder PNG nehmen.";
+    return;
+  }
+  stand.textContent = "Wird hochgeladen …";
+  const r = await api("bild", { name: bildName, daten: await blobZuBase64(blob) }).catch(() => ({ status: 0 }));
+  if (r.status !== 200) {
+    stand.textContent = r.fehler ?? "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen.";
+    return;
+  }
+  const w = (texte.bilder[bildName] ??= {});
+  w.datei = r.datei;
+  delete w.aus;
+  vorschauUrls[r.datei] = URL.createObjectURL(blob);
+  $("bild-vorschau").src = vorschauUrls[r.datei];
+  $("bild-vorschau").hidden = false;
+  bilderAnwenden(rahmen.contentDocument);
+  bildKnoepfe();
+  standAktualisieren();
+  stand.textContent = "Hochgeladen. Mit „Speichern“ kommt es auf die Website.";
+});
+
+$("bild-aus").addEventListener("click", () => {
+  const w = (texte.bilder[bildName] ??= {});
+  if (w.aus) delete w.aus;
+  else w.aus = true;
+  bildAufraeumen();
+  bilderAnwenden(rahmen.contentDocument);
+  bildKnoepfe();
+  standAktualisieren();
+});
+$("bild-original").addEventListener("click", () => {
+  const w = texte.bilder[bildName];
+  if (w) delete w.datei;
+  bildAufraeumen();
+  bilderAnwenden(rahmen.contentDocument);
+  $("bild-vorschau").hidden = true;
+  bildKnoepfe();
+  standAktualisieren();
+  $("bild-stand").textContent = "Das ursprüngliche Bild ist wieder eingestellt.";
+});
+$("bild-alt").addEventListener("input", () => {
+  const wert = $("bild-alt").value;
+  const w = (texte.bilder[bildName] ??= {});
+  if (wert.trim() && wert.trim() !== bildAltOriginal.trim()) w.alt = wert;
+  else delete w.alt;
+  bildAufraeumen();
+  standAktualisieren();
+});
+function bildZurueck() {
+  const vorher = JSON.parse(bildVorher);
+  if (vorher) texte.bilder[bildName] = vorher;
+  else delete texte.bilder[bildName];
+  bilderAnwenden(rahmen.contentDocument);
+  standAktualisieren();
+}
+$("bild-abbrechen").addEventListener("click", () => {
+  bildZurueck();
+  bildfenster.close();
+});
+bildfenster.addEventListener("cancel", bildZurueck);
 
 // ---------- Farben & Schrift ----------
 const DESIGN_WAHL = [
