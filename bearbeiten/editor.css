@@ -25,7 +25,7 @@ body { font: 16px/1.45 "Figtree", system-ui, sans-serif; color: var(--text); bac
 .knopf { font: inherit; font-weight: 600; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; }
 .knopf--voll { background: var(--rosa); color: #fff; }
 .knopf--voll:hover { background: var(--rosa-tief); }
-.knopf--voll:disabled { background: var(--linie); color: var(--leise); cursor: default; }
+.knopf--voll:disabled { background: var(--linie); color: #4f4640; cursor: default; }
 .knopf--leise { background: transparent; color: var(--text); border-color: var(--linie); }
 .knopf--leise:hover { border-color: var(--leise); }
 .knopf--klein { font-weight: 500; color: var(--leise); }
