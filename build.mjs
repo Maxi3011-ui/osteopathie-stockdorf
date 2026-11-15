@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { esc, zeile, absaetze, telefon } from "./src/format.mjs";
+import { designCss } from "./src/design.mjs";
 
 const DOMAIN = "https://www.osteopathie-stockdorf.de";
 const DIST = "dist";
@@ -28,6 +29,7 @@ const PRAXIS = {
   telephone: telefon(texte.praxis.telefon).replace(/^\+49(\d{2})/, "+49 $1 "),
   email: texte.praxis.email.trim(),
   image: `${DOMAIN}/assets/img/vorschau-1200x630.jpg`,
+  logo: `${DOMAIN}/assets/icon-512.png`,
   address: {
     "@type": "PostalAddress",
     streetAddress: "Grubmühl 22",
@@ -119,7 +121,7 @@ function seite(quelltext, datei, markiert = false) {
   const url = DOMAIN + kopf.pfad;
   const krumen = [{ name: "Start", pfad: "/" }, ...(kopf.pfad === "/" ? [] : [{ name: kopf.krumen ?? kopf.h1, pfad: kopf.pfad }])];
   const graph = [
-    { "@type": "WebSite", "@id": `${DOMAIN}/#website`, url: `${DOMAIN}/`, name: "Osteopathie und Physiotherapie im Würmtal", inLanguage: "de-DE", publisher: { "@id": `${DOMAIN}/#praxis` } },
+    { "@type": "WebSite", "@id": `${DOMAIN}/#website`, url: `${DOMAIN}/`, name: "Osteopathie & Physiotherapie Stockdorf", alternateName: ["Osteopathie Stockdorf", "Praxis Bruch & Wiehl", "Osteopathie und Physiotherapie im Würmtal"], inLanguage: "de-DE", publisher: { "@id": `${DOMAIN}/#praxis` } },
     PRAXIS,
     {
       "@type": "WebPage",
@@ -164,11 +166,12 @@ await cp("statisch", DIST, { recursive: true });
 
 // CSS und JS mit Inhalts-Prüfsumme im Namen, damit /assets/* dauerhaft gecacht werden darf.
 const versioniert = {};
-for (const datei of ["site.css", "site.js"]) {
-  const inhalt = await readFile(`assets/${datei}`);
+for (const datei of ["site.css", "site.js", "design.css"]) {
+  // design.css entsteht aus der Auswahl auf der Bearbeiten-Seite (inhalt/texte.json → design).
+  const inhalt = datei === "design.css" ? designCss(texte.design) : await readFile(`assets/${datei}`);
   const name = datei.replace(".", `.${createHash("sha256").update(inhalt).digest("hex").slice(0, 10)}.`);
   await writeFile(`${DIST}/assets/${name}`, inhalt);
-  await rm(`${DIST}/assets/${datei}`);
+  await rm(`${DIST}/assets/${datei}`, { force: true });
   versioniert[`/assets/${datei}`] = `/assets/${name}`;
 }
 
@@ -188,6 +191,7 @@ for (const datei of (await readdir("src/seiten")).filter((d) => d.endsWith(".htm
 }
 await cp("bearbeiten", `${DIST}/bearbeiten`, { recursive: true });
 await cp("src/format.mjs", `${DIST}/bearbeiten/format.js`);
+await cp("src/design.mjs", `${DIST}/bearbeiten/design.js`);
 
 sitemap.sort((a, b) => a.pfad.length - b.pfad.length);
 const heute = new Date().toISOString().slice(0, 10);

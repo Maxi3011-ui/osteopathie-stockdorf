@@ -2,6 +2,7 @@
 // macht jeden Text mit data-feld direkt bearbeitbar und speichert inhalt/texte.json über
 // /api/bearbeiten/speichern (Pages Function → GitHub → GitHub Action rollt aus).
 import { zeile, absaetze } from "/bearbeiten/format.js";
+import { AKZENTE, HAUPTFARBEN, UEBERSCHRIFTEN, STANDARD } from "/bearbeiten/design.js";
 
 const SEITEN = [
   ["/", "Start"],
@@ -76,8 +77,10 @@ function oeffnen({ texte: t, sha: s }) {
   // Nach einem erneuten Anmelden ungespeicherte Änderungen behalten.
   if (!offen()) {
     texte = t;
-    gespeichert = JSON.stringify(t);
+    texte.design = { ...STANDARD, ...(t.design ?? {}) };
+    gespeichert = JSON.stringify(texte);
   }
+  designAufbauen();
   $("laden").hidden = true;
   $("anmelden").hidden = true;
   $("editor").hidden = false;
@@ -162,6 +165,7 @@ async function speichern() {
 $("speichern").addEventListener("click", speichern);
 $("verwerfen").addEventListener("click", () => {
   texte = JSON.parse(gespeichert);
+  designAufbauen();
   seiteLaden(aktuelleSeite);
   standAktualisieren();
 });
@@ -450,6 +454,7 @@ rahmen.addEventListener("load", () => {
   css.href = "/bearbeiten/feld.css";
   doc.head.append(css);
   werkzeugBauen(doc);
+  designAnwenden(doc);
   for (const v of doc.querySelectorAll("template[data-vorlage]")) abgleichen(doc, v.dataset.vorlage);
   for (const el of doc.querySelectorAll("[data-feld]")) feldEinrichten(el);
   doc.addEventListener("click", klick, true);
@@ -464,6 +469,59 @@ rahmen.addEventListener("load", () => {
   });
   doc.defaultView.addEventListener("resize", () => werkzeugFuer && werkzeugZeigen(werkzeugFuer));
 });
+
+// ---------- Farben & Schrift ----------
+const DESIGN_WAHL = [
+  ["akzent", "wahl-akzent", AKZENTE, (v) => v.rosa],
+  ["hauptfarbe", "wahl-hauptfarbe", HAUPTFARBEN, (v) => v.band],
+  ["ueberschriften", "wahl-ueberschriften", Object.fromEntries(Object.entries(UEBERSCHRIFTEN).map(([k, name]) => [k, { name }])), null],
+];
+
+function designAufbauen() {
+  for (const [feld, id, liste, farbe] of DESIGN_WAHL) {
+    const ort = $(id);
+    ort.replaceChildren();
+    for (const [schluessel, v] of Object.entries(liste)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(texte.design[feld] === schluessel));
+      if (farbe) {
+        const punkt = document.createElement("span");
+        punkt.className = "farbe";
+        punkt.style.background = farbe(v);
+        b.append(punkt);
+      } else b.className = "ohne-farbe";
+      b.append(v.name);
+      b.addEventListener("click", () => {
+        texte.design[feld] = schluessel;
+        for (const anderer of ort.children) anderer.setAttribute("aria-pressed", String(anderer === b));
+        designAnwenden(rahmen.contentDocument);
+        standAktualisieren();
+      });
+      ort.append(b);
+    }
+  }
+}
+
+function designAnwenden(doc) {
+  if (!doc?.documentElement) return;
+  const a = AKZENTE[texte.design.akzent];
+  const h = HAUPTFARBEN[texte.design.hauptfarbe];
+  const st = doc.documentElement.style;
+  st.setProperty("--rosa", a.rosa);
+  st.setProperty("--rosa-tief", a.tief);
+  st.setProperty("--rosa-hauch", a.hauch);
+  st.setProperty("--band", h.band);
+  doc.documentElement.classList.toggle("bearb-normal", texte.design.ueberschriften === "normal");
+  doc.documentElement.classList.toggle("bearb-gross", texte.design.ueberschriften === "gross");
+}
+
+function designFenster(auf) {
+  $("design").hidden = !auf;
+  $("design-knopf").setAttribute("aria-expanded", String(auf));
+}
+$("design-knopf").addEventListener("click", () => designFenster($("design").hidden));
+$("design-zu").addEventListener("click", () => designFenster(false));
 
 // ---------- Start ----------
 const start = await api("texte").catch(() => ({ status: 0 }));

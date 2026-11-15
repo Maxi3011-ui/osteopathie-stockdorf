@@ -6,6 +6,8 @@
 // Geheimnisse im Pages-Projekt: BEARBEITEN_PASSWORT, GITHUB_TOKEN (fein, nur Contents dieses Repos).
 // Optional BEARBEITEN_ZWEIG (Standard main), z. B. für Tests.
 
+import { gueltig } from "../../../src/design.mjs";
+
 const REPO = "Maxi3011-ui/osteopathie-stockdorf";
 const DATEI = "inhalt/texte.json";
 const TAGE = 30;
@@ -145,6 +147,7 @@ export async function onRequest({ request, env, params }) {
     if (aktuell.sha !== daten.sha) return antwort({ fehler: "Inzwischen geändert" }, 409);
     try {
       pruefen(daten.texte, aktuell.texte);
+      if (daten.texte.design !== undefined && !gueltig(daten.texte.design)) throw new Error("Design");
       if (String(daten.texte.praxis.telefon).replace(/\D/g, "").length < 6) throw new Error("Bitte eine gültige Telefonnummer eintragen.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(daten.texte.praxis.email.trim())) throw new Error("Bitte eine gültige E-Mail-Adresse eintragen.");
     } catch (e) {

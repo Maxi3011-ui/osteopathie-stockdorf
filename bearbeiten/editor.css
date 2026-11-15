@@ -79,3 +79,16 @@ body { font: 16px/1.45 "Figtree", system-ui, sans-serif; color: var(--text); bac
   .knopf--leise { min-height: 38px; font-size: 0.9rem; }
   .tipp { font-size: 0.9rem; }
 }
+
+/* Farben & Schrift */
+.design { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2rem; padding: 0.9rem 16px 1rem; background: var(--grund); border-bottom: 1px solid var(--linie); }
+.design__gruppe h2 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.design__gruppe p { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--leise); }
+.design__wahl { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.design__wahl button { font: inherit; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 0.8rem 0 0.45rem; border: 1.5px solid var(--linie); border-radius: 999px; background: var(--grund); color: var(--text); cursor: pointer; }
+.design__wahl button:hover { border-color: var(--leise); }
+.design__wahl button[aria-pressed="true"] { border-color: var(--text); font-weight: 600; }
+.design__wahl .farbe { width: 26px; height: 26px; border-radius: 50%; flex: none; }
+.design__wahl .ohne-farbe { padding-left: 0.8rem; }
+.design__zu { margin-left: auto; align-self: flex-end; }
+@media (max-width: 559.98px) { .design { gap: 0.8rem; } .design__zu { width: 100%; } }

@@ -106,5 +106,10 @@
   },
   "kontakt": {
     "unter": "Wir freuen uns auf Ihren Anruf oder Ihre E-Mail."
+  },
+  "design": {
+    "akzent": "altrosa",
+    "hauptfarbe": "taupe",
+    "ueberschriften": "gross"
   }
 }

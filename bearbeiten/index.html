@@ -30,12 +30,19 @@
       <nav class="reiter" id="reiter" aria-label="Seiten"></nav>
     </div>
     <div class="leiste__rechts">
+      <button class="knopf knopf--leise" id="design-knopf" type="button" aria-expanded="false" aria-controls="design">Farben &amp; Schrift</button>
       <p class="stand" id="stand" role="status" aria-live="polite">Keine Änderungen</p>
       <button class="knopf knopf--leise" id="verwerfen" type="button" hidden>Verwerfen</button>
       <button class="knopf knopf--voll" id="speichern" type="button" disabled>Speichern</button>
       <button class="knopf knopf--leise knopf--klein" id="abmelden" type="button">Abmelden</button>
     </div>
   </header>
+  <section class="design" id="design" hidden aria-label="Farben und Schrift">
+    <div class="design__gruppe"><h2>Akzentfarbe</h2><p>Knöpfe, Links, Telefon oben</p><div class="design__wahl" id="wahl-akzent"></div></div>
+    <div class="design__gruppe"><h2>Hauptfarbe</h2><p>Kopfzeile, Fußzeile, große Flächen</p><div class="design__wahl" id="wahl-hauptfarbe"></div></div>
+    <div class="design__gruppe"><h2>Überschriften</h2><p>&nbsp;</p><div class="design__wahl" id="wahl-ueberschriften"></div></div>
+    <button class="knopf knopf--leise design__zu" id="design-zu" type="button">Fertig</button>
+  </section>
   <p class="tipp" id="tipp"><span>Tippe auf einen Text und schreib einfach darüber. Mit <strong>Speichern</strong> ist es nach etwa einer Minute online.</span>
     <button class="tipp__zu" id="tipp-zu" type="button" aria-label="Hinweis schließen">×</button></p>
   <iframe class="rahmen" id="rahmen" title="Vorschau der Website zum Bearbeiten"></iframe>

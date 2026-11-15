@@ -40,3 +40,7 @@
 }
 .bearb-neu:hover { background: #f8ebf1; border-style: solid; }
 [data-liste].ist-markiert { outline: 1.5px solid rgb(189 80 132 / 0.35); outline-offset: 4px; border-radius: 6px; }
+
+/* Vorschau der Überschriften-Wahl (Farben setzt die Bearbeiten-Seite direkt als Variablen). */
+html.bearb-normal h1, html.bearb-normal h2 { text-transform: none; letter-spacing: 0.005em; }
+html.bearb-gross h1, html.bearb-gross h2 { text-transform: uppercase; letter-spacing: 0.04em; }
