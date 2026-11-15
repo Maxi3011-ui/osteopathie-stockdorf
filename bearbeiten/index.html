@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Website bearbeiten</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="stylesheet" href="/bearbeiten/editor.css">
+<script type="module" src="/bearbeiten/editor.js"></script>
+</head>
+<body>
+
+<main class="anmelden" id="anmelden" hidden>
+  <form class="anmelden__karte" id="anmelde-form">
+    <p class="anmelden__ort">osteopathie-stockdorf.de</p>
+    <h1>Website bearbeiten</h1>
+    <label for="passwort">Passwort</label>
+    <input id="passwort" name="passwort" type="password" autocomplete="current-password" required>
+    <p class="anmelden__fehler" id="anmelde-fehler" role="alert"></p>
+    <button class="knopf knopf--voll" type="submit">Anmelden</button>
+  </form>
+</main>
+
+<div class="editor" id="editor" hidden>
+  <header class="leiste">
+    <div class="leiste__links">
+      <label class="nur-vorleser" for="seitenwahl">Seite</label>
+      <select id="seitenwahl" class="seitenwahl"></select>
+      <nav class="reiter" id="reiter" aria-label="Seiten"></nav>
+    </div>
+    <div class="leiste__rechts">
+      <p class="stand" id="stand" role="status" aria-live="polite">Keine Änderungen</p>
+      <button class="knopf knopf--leise" id="verwerfen" type="button" hidden>Verwerfen</button>
+      <button class="knopf knopf--voll" id="speichern" type="button" disabled>Speichern</button>
+      <button class="knopf knopf--leise knopf--klein" id="abmelden" type="button">Abmelden</button>
+    </div>
+  </header>
+  <p class="tipp" id="tipp"><span>Tippe auf einen Text und schreib einfach darüber. Mit <strong>Speichern</strong> ist es nach etwa einer Minute online.</span>
+    <button class="tipp__zu" id="tipp-zu" type="button" aria-label="Hinweis schließen">×</button></p>
+  <iframe class="rahmen" id="rahmen" title="Vorschau der Website zum Bearbeiten"></iframe>
+</div>
+
+<main class="anmelden" id="laden"><p>Einen Moment …</p></main>
+</body>
+</html>

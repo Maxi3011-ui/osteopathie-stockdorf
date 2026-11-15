@@ -1,0 +1,81 @@
+/* Bearbeiten-Seite: Leiste oben, darunter die echte Website im Rahmen. Farben wie die Website. */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("/assets/fonts/figtree-latin-wght-normal.woff2") format("woff2"); }
+
+:root {
+  --grund: #ffffff;
+  --flaeche: #f6f3f0;
+  --linie: #e3ddd7;
+  --text: #2a2226;
+  --leise: #6b6159;
+  --rosa: #bd5084;
+  --rosa-tief: #983c69;
+  --rosa-hauch: #f8ebf1;
+  --gruen: #2f7a4f;
+  --rot: #b3261e;
+  --radius: 12px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 16px/1.45 "Figtree", system-ui, sans-serif; color: var(--text); background: var(--flaeche); overflow-x: hidden; }
+[hidden] { display: none !important; }
+.nur-vorleser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+
+.knopf { font: inherit; font-weight: 600; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; }
+.knopf--voll { background: var(--rosa); color: #fff; }
+.knopf--voll:hover { background: var(--rosa-tief); }
+.knopf--voll:disabled { background: var(--linie); color: var(--leise); cursor: default; }
+.knopf--leise { background: transparent; color: var(--text); border-color: var(--linie); }
+.knopf--leise:hover { border-color: var(--leise); }
+.knopf--klein { font-weight: 500; color: var(--leise); }
+
+/* Anmelden */
+.anmelden { min-height: 100%; display: grid; place-items: center; padding: 16px; }
+.anmelden__karte { width: min(100%, 380px); background: var(--grund); border-radius: var(--radius); padding: 2rem 1.5rem; display: grid; gap: 0.6rem; box-shadow: 0 1px 2px rgb(42 34 38 / 0.06), 0 8px 24px rgb(42 34 38 / 0.06); }
+.anmelden__ort { margin: 0; color: var(--leise); font-size: 0.9rem; }
+.anmelden h1 { margin: 0 0 0.8rem; font-size: 1.5rem; font-weight: 600; }
+.anmelden label { font-weight: 600; font-size: 0.95rem; }
+.anmelden input { font: inherit; min-height: 48px; padding: 0 0.9rem; border: 1.5px solid var(--linie); border-radius: 10px; background: var(--grund); }
+.anmelden input:focus { border-color: var(--rosa); outline: none; }
+.anmelden__fehler { margin: 0; min-height: 1.4em; color: var(--rot); font-size: 0.95rem; }
+
+/* Editor */
+.editor { height: 100%; display: flex; flex-direction: column; }
+.leiste { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 16px; background: var(--grund); border-bottom: 1px solid var(--linie); }
+.leiste__links, .leiste__rechts { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.reiter { display: flex; gap: 0.25rem; }
+.reiter button { font: inherit; font-weight: 500; min-height: 40px; padding: 0 0.85rem; border-radius: 999px; border: 0; background: transparent; color: var(--leise); cursor: pointer; }
+.reiter button:hover { color: var(--text); background: var(--flaeche); }
+.reiter button[aria-current="page"] { background: var(--rosa-hauch); color: var(--rosa-tief); font-weight: 600; }
+.seitenwahl { display: none; font: inherit; font-weight: 600; min-height: 44px; padding: 0 2rem 0 0.8rem; border: 1.5px solid var(--linie); border-radius: 999px; background: var(--grund); color: var(--text); max-width: 46vw; }
+.stand { margin: 0; font-size: 0.92rem; color: var(--leise); white-space: nowrap; }
+.stand.ist-offen { color: var(--rosa-tief); font-weight: 600; }
+.stand.ist-gut { color: var(--gruen); }
+.stand.ist-fehler { color: var(--rot); font-weight: 600; white-space: normal; }
+
+.tipp { margin: 0; display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 16px; background: var(--rosa-hauch); color: var(--rosa-tief); font-size: 0.95rem; }
+.tipp__zu { margin-left: auto; font: inherit; font-size: 1.3rem; line-height: 1; width: 36px; height: 36px; flex: none; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.tipp__zu:hover { background: rgb(189 80 132 / 0.12); }
+
+.rahmen { flex: 1; width: 100%; border: 0; background: var(--grund); display: block; }
+
+@media (max-width: 899.98px) {
+  .reiter { display: none; }
+  .seitenwahl { display: block; }
+}
+/* Handy: oben Seite + Speichern, darunter Stand, Verwerfen, Abmelden. */
+@media (max-width: 559.98px) {
+  .leiste { flex-wrap: wrap; row-gap: 0.35rem; column-gap: 0.5rem; }
+  .leiste__rechts { display: contents; }
+  .leiste__links { order: 1; flex: 1 1 0; }
+  .seitenwahl { width: 100%; max-width: none; }
+  #speichern { order: 2; }
+  .leiste::after { content: ""; order: 3; flex-basis: 100%; }
+  .stand { order: 4; flex: 1 1 auto; font-size: 0.85rem; white-space: normal; }
+  #verwerfen { order: 5; }
+  #abmelden { order: 6; }
+  .knopf { padding: 0 0.9rem; }
+  .knopf--leise { min-height: 38px; font-size: 0.9rem; }
+  .tipp { font-size: 0.9rem; }
+}

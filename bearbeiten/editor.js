@@ -1,0 +1,471 @@
+// Bearbeiten-Seite: zeigt die echte Website (markierte Fassung aus /bearbeiten/seiten/…) im Rahmen,
+// macht jeden Text mit data-feld direkt bearbeitbar und speichert inhalt/texte.json über
+// /api/bearbeiten/speichern (Pages Function → GitHub → GitHub Action rollt aus).
+import { zeile, absaetze } from "/bearbeiten/format.js";
+
+const SEITEN = [
+  ["/", "Start"],
+  ["/team-1/", "Team"],
+  ["/osteopathie/", "Osteopathie"],
+  ["/physiotherapie/", "Physiotherapie"],
+  ["/kontakt-anfahrt/", "Kontakt"],
+];
+const WEITERE = [
+  ["/impressum/", "Impressum"],
+  ["/datenschutz/", "Datenschutz"],
+];
+const NEU_TEXT = { werdegang: "Station hinzufügen", fortbildungen: "Fortbildung hinzufügen", leistungen: "Leistung hinzufügen" };
+
+const $ = (id) => document.getElementById(id);
+const rahmen = $("rahmen");
+let texte = null;
+let sha = null;
+let gespeichert = "";
+let speichertGerade = false;
+let aktuelleSeite = "/";
+let letzteMeldung = "";
+
+// ---------- Daten ----------
+const holen = (pfad, o = texte) => (pfad ? pfad.split(".").reduce((w, t) => w?.[t], o) : o);
+function setzen(pfad, wert) {
+  const teile = pfad.split(".");
+  const letzt = teile.pop();
+  holen(teile.join("."))[letzt] = wert;
+}
+const offen = () => texte !== null && JSON.stringify(texte) !== gespeichert;
+
+async function api(pfad, daten) {
+  const r = await fetch(`/api/bearbeiten/${pfad}`, daten === undefined
+    ? { cache: "no-store" }
+    : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) });
+  let inhalt = {};
+  try { inhalt = await r.json(); } catch {}
+  return { ...inhalt, status: r.status };
+}
+
+// ---------- Anmelden ----------
+function zeigeAnmelden(fehler = "") {
+  $("laden").hidden = true;
+  $("editor").hidden = true;
+  $("anmelden").hidden = false;
+  $("anmelde-fehler").textContent = fehler;
+  $("passwort").focus();
+}
+
+$("anmelde-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const knopf = e.submitter ?? e.target.querySelector("button");
+  knopf.disabled = true;
+  $("anmelde-fehler").textContent = "";
+  const r = await api("anmelden", { passwort: $("passwort").value }).catch(() => ({ status: 0 }));
+  knopf.disabled = false;
+  if (r.status !== 200) {
+    $("anmelde-fehler").textContent = r.status === 401 ? "Das Passwort stimmt nicht." : "Die Verbindung klappt gerade nicht. Bitte noch einmal versuchen.";
+    $("passwort").select();
+    return;
+  }
+  $("passwort").value = "";
+  const t = await api("texte").catch(() => ({ status: 0 }));
+  if (t.status === 200) oeffnen(t);
+  else zeigeAnmelden("Die Texte lassen sich gerade nicht laden. Bitte noch einmal versuchen.");
+});
+
+// ---------- Editor öffnen ----------
+function oeffnen({ texte: t, sha: s }) {
+  sha = s;
+  // Nach einem erneuten Anmelden ungespeicherte Änderungen behalten.
+  if (!offen()) {
+    texte = t;
+    gespeichert = JSON.stringify(t);
+  }
+  $("laden").hidden = true;
+  $("anmelden").hidden = true;
+  $("editor").hidden = false;
+
+  const reiter = $("reiter");
+  const wahl = $("seitenwahl");
+  reiter.replaceChildren();
+  wahl.replaceChildren();
+  for (const [pfad, name] of SEITEN) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.dataset.pfad = pfad;
+    b.addEventListener("click", () => seiteLaden(pfad));
+    reiter.append(b);
+  }
+  for (const [pfad, name] of [...SEITEN, ...WEITERE]) wahl.append(new Option(name, pfad));
+  wahl.onchange = () => seiteLaden(wahl.value);
+
+  try { if (localStorage.getItem("bearbeiten-tipp-zu")) $("tipp").hidden = true; } catch {}
+  const ausHash = decodeURIComponent(location.hash.slice(1));
+  seiteLaden([...SEITEN, ...WEITERE].some(([p]) => p === ausHash) ? ausHash : aktuelleSeite);
+  standAktualisieren();
+}
+
+function seiteLaden(pfad) {
+  aktuelleSeite = pfad;
+  rahmen.src = `/bearbeiten/seiten${pfad}`;
+  for (const b of $("reiter").children) {
+    if (b.dataset.pfad === pfad) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  $("seitenwahl").value = pfad;
+  history.replaceState(null, "", `#${pfad}`);
+}
+
+$("tipp-zu").addEventListener("click", () => {
+  $("tipp").hidden = true;
+  try { localStorage.setItem("bearbeiten-tipp-zu", "1"); } catch {}
+});
+
+// ---------- Stand und Speichern ----------
+function melden(text, art = "") {
+  letzteMeldung = text;
+  const s = $("stand");
+  s.textContent = text;
+  s.className = `stand${art ? ` ist-${art}` : ""}`;
+}
+
+function standAktualisieren() {
+  const o = offen();
+  $("speichern").disabled = !o || speichertGerade;
+  $("verwerfen").hidden = !o || speichertGerade;
+  if (speichertGerade) return;
+  if (o) melden("Nicht gespeichert", "offen");
+  else if (letzteMeldung === "Nicht gespeichert") melden("Keine Änderungen");
+}
+
+async function speichern() {
+  if (!offen() || speichertGerade) return;
+  const stand = JSON.stringify(texte);
+  speichertGerade = true;
+  standAktualisieren();
+  melden("Wird gespeichert …");
+  const r = await api("speichern", { texte: JSON.parse(stand), sha }).catch(() => ({ status: 0 }));
+  speichertGerade = false;
+  if (r.status === 200) {
+    sha = r.sha;
+    gespeichert = stand;
+    melden("Gespeichert. In etwa einer Minute ist es online.", "gut");
+  } else if (r.status === 401) {
+    zeigeAnmelden("Du warst zu lange angemeldet. Bitte noch einmal anmelden, deine Änderungen bleiben erhalten.");
+    return;
+  } else if (r.status === 409) {
+    melden("Inzwischen hat jemand anderes gespeichert. Bitte die Seite neu laden.", "fehler");
+  } else {
+    melden(r.fehler ?? "Speichern hat nicht geklappt. Bitte noch einmal versuchen.", "fehler");
+  }
+  standAktualisieren();
+}
+
+$("speichern").addEventListener("click", speichern);
+$("verwerfen").addEventListener("click", () => {
+  texte = JSON.parse(gespeichert);
+  seiteLaden(aktuelleSeite);
+  standAktualisieren();
+});
+$("abmelden").addEventListener("click", async () => {
+  if (offen()) {
+    melden("Erst speichern oder verwerfen, dann abmelden.", "fehler");
+    return;
+  }
+  await api("abmelden", {}).catch(() => {});
+  location.reload();
+});
+addEventListener("beforeunload", (e) => {
+  if (offen()) e.preventDefault();
+});
+function tastenkuerzel(e) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    speichern();
+  }
+}
+addEventListener("keydown", tastenkuerzel);
+
+// ---------- Felder im Rahmen ----------
+function zeigen(el) {
+  const v = String(holen(el.dataset.feld) ?? "");
+  el.innerHTML = el.dataset.art === "p" ? absaetze(v) : zeile(v);
+  el.classList.toggle("ist-leer", !v.trim());
+}
+
+function feldEinrichten(el) {
+  if (!el.dataset.bereit) {
+    try { el.contentEditable = "plaintext-only"; } catch {}
+    if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
+    el.spellcheck = true;
+    el.setAttribute("role", "textbox");
+    if (el.dataset.art === "p") el.setAttribute("aria-multiline", "true");
+    el.dataset.bereit = "1";
+  }
+  zeigen(el);
+}
+
+// Rohtext zeigen, wenn das gerenderte HTML anders aussieht (Absätze, **fett**, Links).
+const brauchtRohtext = (el, roh) => el.dataset.art === "p" || /\*\*|\]\(|\n/.test(roh);
+
+function cursorImText(el) {
+  const sel = el.ownerDocument.getSelection();
+  if (!sel.rangeCount || !el.contains(sel.anchorNode)) return null;
+  const vorher = (wurzel) => {
+    const r = el.ownerDocument.createRange();
+    r.selectNodeContents(wurzel);
+    r.setEnd(sel.anchorNode, sel.anchorOffset);
+    return r.toString().length;
+  };
+  if (el.dataset.art !== "p") return vorher(el);
+  const absatz = sel.anchorNode.nodeType === 1 ? sel.anchorNode.closest("p") : sel.anchorNode.parentElement?.closest("p");
+  const alle = [...el.querySelectorAll("p")];
+  const i = alle.indexOf(absatz);
+  if (i < 0) return null;
+  return alle.slice(0, i).reduce((n, p) => n + p.textContent.length + 2, 0) + vorher(absatz);
+}
+
+function cursorSetzen(el, pos) {
+  const doc = el.ownerDocument;
+  const knoten = el.firstChild;
+  const r = doc.createRange();
+  if (knoten?.nodeType === 3) r.setStart(knoten, Math.min(pos ?? knoten.length, knoten.length));
+  else r.selectNodeContents(el), r.collapse(false);
+  r.collapse(true);
+  const sel = doc.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+
+function fokusRein(e) {
+  const el = e.target.closest?.("[data-feld]");
+  if (!el) return;
+  werkzeugZeigen(el.closest("[data-liste]"));
+  const roh = String(holen(el.dataset.feld) ?? "");
+  if (!brauchtRohtext(el, roh) || el.classList.contains("wird-bearbeitet")) return;
+  // Erst nach dem Klick steht der Cursor fest; dann auf den Rohtext umschalten und die Stelle übernehmen.
+  requestAnimationFrame(() => {
+    if (el.ownerDocument.activeElement !== el) return;
+    const formatiert = /\*\*|\]\(/.test(roh);
+    const pos = formatiert ? null : cursorImText(el);
+    el.classList.add("wird-bearbeitet");
+    el.textContent = el.dataset.art === "p" ? roh.split(/\n\s*\n/).map((a) => a.trim()).filter(Boolean).join("\n\n") : roh;
+    cursorSetzen(el, pos);
+  });
+}
+
+function fokusRaus(e) {
+  const el = e.target.closest?.("[data-feld]");
+  if (!el) return;
+  el.classList.remove("wird-bearbeitet");
+  zeigen(el);
+}
+
+// Text aus dem Feld lesen. Nicht innerText: das liefert z. B. Großbuchstaben aus text-transform mit.
+function textAus(el) {
+  let s = "";
+  const lauf = (knoten) => {
+    for (const k of knoten.childNodes) {
+      if (k.nodeType === 3) s += k.data;
+      else if (k.nodeName === "BR") s += "\n";
+      else if (k.nodeType === 1) {
+        if (/^(DIV|P)$/.test(k.nodeName) && s && !s.endsWith("\n")) s += "\n";
+        lauf(k);
+      }
+    }
+  };
+  lauf(el);
+  return s;
+}
+
+function eingabe(e) {
+  const el = e.target.closest?.("[data-feld]");
+  if (!el) return;
+  // Vom Browser eingefügte geschützte Leerzeichen (am Ende, neben Leerzeichen) zurück in normale; gewollte wie in „e. V.“ bleiben.
+  let text = textAus(el).replace(/\u00a0(?= |$)|(?<= )\u00a0/g, " ");
+  if (el.dataset.art === "p") text = text.replace(/\n+$/, "");
+  else if (!el.classList.contains("wird-bearbeitet")) text = text.replace(/\s*\n\s*/g, " ");
+  setzen(el.dataset.feld, text);
+  el.classList.toggle("ist-leer", !text.trim());
+  for (const anderes of el.ownerDocument.querySelectorAll(`[data-feld="${CSS.escape(el.dataset.feld)}"]`)) {
+    if (anderes !== el) zeigen(anderes);
+  }
+  standAktualisieren();
+}
+
+function taste(e) {
+  tastenkuerzel(e);
+  const el = e.target.closest?.("[data-feld]");
+  if (!el) return;
+  if (e.key === "Escape") el.blur();
+  // Einzeilige Texte: Enter beendet die Eingabe statt eine neue Zeile zu machen.
+  if (e.key === "Enter" && el.dataset.art !== "p" && !el.classList.contains("wird-bearbeitet")) {
+    e.preventDefault();
+    el.blur();
+  }
+}
+
+function einfuegen(e) {
+  const el = e.target.closest?.("[data-feld]");
+  if (!el) return;
+  e.preventDefault();
+  let text = e.clipboardData.getData("text/plain");
+  if (el.dataset.art !== "p" && !el.classList.contains("wird-bearbeitet")) text = text.replace(/\s*\n\s*/g, " ");
+  el.ownerDocument.execCommand("insertText", false, text);
+}
+
+// ---------- Listen (Werdegang, Fortbildungen, Leistungen) ----------
+const eintraegeVon = (doc, pfad) => [...doc.querySelectorAll(`[data-liste="${CSS.escape(pfad)}"]`)];
+const regexText = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function abgleichen(doc, pfad) {
+  const vorlage = doc.querySelector(`template[data-vorlage="${CSS.escape(pfad)}"]`);
+  if (!vorlage) return;
+  const daten = holen(pfad) ?? [];
+  const el = eintraegeVon(doc, pfad);
+  while (el.length > daten.length) el.pop().remove();
+  while (el.length < daten.length) {
+    const neu = vorlage.content.firstElementChild.cloneNode(true);
+    if (el.length) el.at(-1).after(neu);
+    else vorlage.before(neu);
+    el.push(neu);
+  }
+  const muster = new RegExp(`^${regexText(pfad)}\\.(\\d+|__)`);
+  el.forEach((eintrag, i) => {
+    eintrag.dataset.index = String(i);
+    for (const f of [eintrag, ...eintrag.querySelectorAll("[data-feld]")]) {
+      if (!f.dataset.feld) continue;
+      f.dataset.feld = f.dataset.feld.replace(muster, `${pfad}.${i}`);
+      feldEinrichten(f);
+    }
+  });
+  const behaelter = vorlage.parentElement;
+  if (!doc.querySelector(`.bearb-neu[data-fuer="${CSS.escape(pfad)}"]`)) {
+    const k = doc.createElement("button");
+    k.type = "button";
+    k.className = "bearb-neu";
+    k.dataset.fuer = pfad;
+    k.textContent = `+ ${NEU_TEXT[pfad.split(".").pop()] ?? "Eintrag hinzufügen"}`;
+    behaelter.after(k);
+  }
+}
+
+function eintragNeu(doc, pfad) {
+  const vorlage = doc.querySelector(`template[data-vorlage="${CSS.escape(pfad)}"]`);
+  const felder = [...vorlage.content.querySelectorAll("[data-feld]")].map((f) => f.dataset.feld.slice(`${pfad}.__`.length));
+  const leer = felder.length === 1 && felder[0] === "" ? "" : Object.fromEntries(felder.map((f) => [f.slice(1), ""]));
+  holen(pfad).push(leer);
+  abgleichen(doc, pfad);
+  standAktualisieren();
+  eintraegeVon(doc, pfad).at(-1)?.querySelector("[data-feld]")?.focus();
+}
+
+let werkzeug = null;
+let werkzeugFuer = null;
+
+function werkzeugBauen(doc) {
+  werkzeug = doc.createElement("div");
+  werkzeug.className = "bearb-werkzeug";
+  werkzeug.hidden = true;
+  for (const [art, zeichen, name] of [["hoch", "↑", "Nach oben"], ["runter", "↓", "Nach unten"], ["weg", "Löschen", "Eintrag löschen"]]) {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.dataset.aktion = art;
+    b.textContent = zeichen;
+    b.setAttribute("aria-label", name);
+    b.title = name;
+    if (art === "weg") b.className = "bearb-loeschen";
+    werkzeug.append(b);
+  }
+  doc.body.append(werkzeug);
+}
+
+function werkzeugZeigen(eintrag) {
+  if (!werkzeug) return;
+  werkzeugFuer?.classList.remove("ist-markiert");
+  werkzeugFuer = eintrag;
+  if (!eintrag) {
+    werkzeug.hidden = true;
+    return;
+  }
+  eintrag.classList.add("ist-markiert");
+  const doc = eintrag.ownerDocument;
+  const win = doc.defaultView;
+  const i = Number(eintrag.dataset.index);
+  const anzahl = eintraegeVon(doc, eintrag.dataset.liste).length;
+  werkzeug.querySelector('[data-aktion="hoch"]').disabled = i === 0;
+  werkzeug.querySelector('[data-aktion="runter"]').disabled = i === anzahl - 1;
+  werkzeug.hidden = false;
+  const r = eintrag.getBoundingClientRect();
+  const breite = werkzeug.offsetWidth;
+  werkzeug.style.top = `${Math.max(0, r.top + win.scrollY - werkzeug.offsetHeight - 6)}px`;
+  werkzeug.style.left = `${Math.max(8, Math.min(r.right + win.scrollX - breite, doc.documentElement.clientWidth - breite - 8))}px`;
+}
+
+function werkzeugAktion(art) {
+  const eintrag = werkzeugFuer;
+  if (!eintrag) return;
+  const doc = eintrag.ownerDocument;
+  const pfad = eintrag.dataset.liste;
+  const liste = holen(pfad);
+  const i = Number(eintrag.dataset.index);
+  if (art === "hoch" && i > 0) [liste[i - 1], liste[i]] = [liste[i], liste[i - 1]];
+  else if (art === "runter" && i < liste.length - 1) [liste[i + 1], liste[i]] = [liste[i], liste[i + 1]];
+  else if (art === "weg") liste.splice(i, 1);
+  abgleichen(doc, pfad);
+  standAktualisieren();
+  const ziel = art === "hoch" ? i - 1 : art === "runter" ? i + 1 : null;
+  werkzeugZeigen(ziel === null ? null : eintraegeVon(doc, pfad)[ziel] ?? null);
+}
+
+// ---------- Klicks im Rahmen ----------
+function klick(e) {
+  const doc = e.currentTarget;
+  const neu = e.target.closest(".bearb-neu");
+  if (neu) {
+    e.preventDefault();
+    eintragNeu(doc, neu.dataset.fuer);
+    return;
+  }
+  const aktion = e.target.closest(".bearb-werkzeug button");
+  if (aktion) {
+    e.preventDefault();
+    if (!aktion.disabled) werkzeugAktion(aktion.dataset.aktion);
+    return;
+  }
+  if (!e.target.closest("[data-liste], .bearb-werkzeug")) werkzeugZeigen(null);
+  const link = e.target.closest("a[href]");
+  if (!link) return;
+  e.preventDefault();
+  if (e.target.closest("[data-feld]")) return; // Text in einem Link: bearbeiten statt öffnen
+  const url = new URL(link.href, doc.baseURI);
+  if (url.origin !== location.origin) return;
+  const pfad = url.pathname.replace(/^\/bearbeiten\/seiten/, "") || "/";
+  if ([...SEITEN, ...WEITERE].some(([p]) => p === pfad)) seiteLaden(pfad);
+}
+
+rahmen.addEventListener("load", () => {
+  const doc = rahmen.contentDocument;
+  if (!doc?.body) return;
+  const css = doc.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "/bearbeiten/feld.css";
+  doc.head.append(css);
+  werkzeugBauen(doc);
+  for (const v of doc.querySelectorAll("template[data-vorlage]")) abgleichen(doc, v.dataset.vorlage);
+  for (const el of doc.querySelectorAll("[data-feld]")) feldEinrichten(el);
+  doc.addEventListener("click", klick, true);
+  doc.addEventListener("focusin", fokusRein);
+  doc.addEventListener("focusout", fokusRaus);
+  doc.addEventListener("input", eingabe);
+  doc.addEventListener("keydown", taste);
+  doc.addEventListener("paste", einfuegen);
+  doc.addEventListener("mouseover", (e) => {
+    const eintrag = e.target.closest("[data-liste]");
+    if (eintrag && eintrag !== werkzeugFuer) werkzeugZeigen(eintrag);
+  });
+  doc.defaultView.addEventListener("resize", () => werkzeugFuer && werkzeugZeigen(werkzeugFuer));
+});
+
+// ---------- Start ----------
+const start = await api("texte").catch(() => ({ status: 0 }));
+if (start.status === 200) oeffnen(start);
+else zeigeAnmelden(start.status === 401 ? "" : "Die Verbindung klappt gerade nicht. Bitte die Seite neu laden.");

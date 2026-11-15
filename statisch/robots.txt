@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /bearbeiten/
+Disallow: /api/
 
 Sitemap: https://www.osteopathie-stockdorf.de/sitemap.xml

@@ -1,0 +1,42 @@
+/* Wird von der Bearbeiten-Seite in die Website im Rahmen geladen: zeigt, was man ändern kann. */
+[data-feld] {
+  cursor: text;
+  border-radius: 4px;
+  outline: 1.5px dashed rgb(189 80 132 / 0);
+  outline-offset: 3px;
+  transition: outline-color 0.15s, background-color 0.15s;
+}
+[data-feld]:hover { outline-color: rgb(189 80 132 / 0.55); }
+[data-feld]:focus {
+  outline: 2px solid #bd5084;
+  background: rgb(255 255 255 / 0.92);
+  color: #2a2226;
+}
+/* Beim Tippen: Rohtext mit Zeilenumbrüchen, **fett** und [Link](…) sichtbar. */
+[data-feld].wird-bearbeitet { white-space: pre-wrap; display: inline-block; max-width: 100%; }
+[data-feld][data-art="p"].wird-bearbeitet { display: block; }
+[data-feld].ist-leer:not(:focus)::before { content: "Text eingeben"; opacity: 0.45; font-style: italic; }
+/* Leere Felder brauchen Fläche zum Antippen. */
+[data-feld]:empty { display: inline-block; min-width: 6em; min-height: 1.2em; }
+
+/* Listen: Knöpfe je Eintrag und „hinzufügen“ */
+.bearb-werkzeug {
+  position: absolute; z-index: 50; display: flex; gap: 2px; padding: 3px;
+  background: #fff; border: 1px solid #e3ddd7; border-radius: 999px;
+  box-shadow: 0 4px 14px rgb(42 34 38 / 0.12);
+  font: 500 14px/1 "Figtree", system-ui, sans-serif;
+}
+.bearb-werkzeug button, .bearb-neu {
+  font: inherit; color: #2a2226; background: transparent; border: 0; cursor: pointer;
+  min-width: 36px; height: 36px; padding: 0 0.6rem; border-radius: 999px;
+}
+.bearb-werkzeug button:hover { background: #f6f3f0; }
+.bearb-werkzeug button:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.bearb-werkzeug .bearb-loeschen { color: #b3261e; }
+.bearb-neu {
+  display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.5rem 0 0.75rem;
+  font: 600 15px/1 "Figtree", system-ui, sans-serif; color: #983c69;
+  border: 1.5px dashed rgb(189 80 132 / 0.5); height: 40px; padding: 0 0.9rem;
+}
+.bearb-neu:hover { background: #f8ebf1; border-style: solid; }
+[data-liste].ist-markiert { outline: 1.5px solid rgb(189 80 132 / 0.35); outline-offset: 4px; border-radius: 6px; }
