@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # ganze Geschichte: Sitemap nimmt das echte Änderungsdatum aus git
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,3 +28,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Bing (und damit ChatGPT-Suche, Copilot, DuckDuckGo, Ecosia) sofort über neue Fassung informieren.
+      # Der Schlüssel ist öffentlich (liegt als /0da03116906e036f2a6f2bf8aaf89a65.txt auf der Website), kein Geheimnis.
+      - name: Suchmaschinen benachrichtigen (IndexNow)
+        if: github.ref_name == 'main'
+        continue-on-error: true
+        run: |
+          urls=$(grep -o '<loc>[^<]*' dist/sitemap.xml | sed 's/<loc>//' | jq -R . | jq -s -c .)
+          curl -sS -m 20 -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"www.osteopathie-stockdorf.de\",\"key\":\"0da03116906e036f2a6f2bf8aaf89a65\",\"keyLocation\":\"https://www.osteopathie-stockdorf.de/0da03116906e036f2a6f2bf8aaf89a65.txt\",\"urlList\":$urls}" \
+            -o /dev/null -w 'IndexNow: HTTP %{http_code}\n'

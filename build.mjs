@@ -4,10 +4,21 @@
 // Bilder im Seitentext: <bild name="team" alt="…" sizes="…" eager klasse="…"> → <picture> mit AVIF + JPG.
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { esc, zeile, absaetze, telefon } from "./src/format.mjs";
 import { designCss } from "./src/design.mjs";
 
 const DOMAIN = "https://www.osteopathie-stockdorf.de";
+
+// Echtes Änderungsdatum für die Sitemap (letzter Commit, der eine der Dateien berührt hat).
+// Google nutzt lastmod nur, wenn es verlässlich ist – also nicht einfach das Baudatum.
+function zuletztGeaendert(...dateien) {
+  try {
+    const d = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...dateien], { encoding: "utf8" }).trim();
+    if (d) return d.slice(0, 10);
+  } catch {}
+  return new Date().toISOString().slice(0, 10);
+}
 const DIST = "dist";
 const bilder = JSON.parse(await readFile("src/bilder.json", "utf8"));
 const texte = JSON.parse(await readFile("inhalt/texte.json", "utf8"));
@@ -34,11 +45,14 @@ const PRAXIS = {
     "@type": "PostalAddress",
     streetAddress: "Grubmühl 22",
     postalCode: "82131",
-    addressLocality: "Stockdorf",
+    addressLocality: "Gauting-Stockdorf",
     addressRegion: "Bayern",
     addressCountry: "DE",
   },
   geo: { "@type": "GeoCoordinates", latitude: 48.08296, longitude: 11.39664 },
+  // Google-Unternehmensprofil (Maps-Eintrag „ANJA WIEHL PETRA BRUCH“): verknüpft Website und Eintrag.
+  hasMap: "https://www.google.com/maps?cid=6303249047923904197",
+  sameAs: ["https://www.google.com/maps?cid=6303249047923904197"],
   areaServed: ["Stockdorf", "Gauting", "Krailling", "Planegg", "Starnberg", "Wolfratshausen", "Würmtal"].map((name) => ({ "@type": "Place", name })),
   medicalSpecialty: ["Osteopathic", "PhysicalTherapy", "Pediatric"],
   availableService: [
@@ -49,10 +63,8 @@ const PRAXIS = {
     { "@type": "MedicalTherapy", name: "Manuelle Lymphdrainage" },
     { "@type": "MedicalTherapy", name: "Kinesiologisches Taping" },
   ],
-  founder: [
-    { "@type": "Person", name: "Petra Bruch", jobTitle: "Heilpraktikerin, Osteopathin" },
-    { "@type": "Person", name: "Anja Wiehl", jobTitle: "Physiotherapeutin" },
-  ],
+  founder: [{ "@id": `${DOMAIN}/#petra-bruch` }, { "@id": `${DOMAIN}/#anja-wiehl` }],
+  employee: [{ "@id": `${DOMAIN}/#petra-bruch` }, { "@id": `${DOMAIN}/#anja-wiehl` }],
 };
 
 // Texte aus inhalt/texte.json (bearbeitbar über /bearbeiten/). Platzhalter in Seiten und Layout:
@@ -122,6 +134,30 @@ function bild(attrs, markiert = false) {
   return `<picture${klasse}${markierung}><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><img src="/assets/img/${datei}-${b.breiten[Math.min(1, b.breiten.length - 1)]}.jpg" srcset="${set("jpg")}" sizes="${sizes}" width="${groesste}" height="${hoehe}" alt="${esc(alt)}" ${laden}></picture>`;
 }
 
+// Die beiden Therapeutinnen als eigene Einträge im Datensatz (Namenssuchen, Fachkenntnis).
+// Beruf und Verband kommen aus inhalt/texte.json, damit sie zu den Texten auf der Seite passen.
+const ohneFormat = (s) => String(s).replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*+/g, "").trim();
+function person(schluessel, name, bildName) {
+  const t = texte.team[schluessel];
+  const verband = t.mitglied?.trim() ? ohneFormat(t.mitglied).replace(/^Mitglied (im|in der|beim) /, "") : "";
+  const verbandUrl = t.mitglied?.match(/\]\((https?:\/\/[^)\s]+)\)/)?.[1];
+  const b = ersatzBilder[bildName] ?? bilder[bildName];
+  const bildUrl = BILD_WAHL[bildName]?.aus ? undefined : `${DOMAIN}/assets/img/${b.basis ?? bildName}-${b.breiten.at(-1)}.jpg`;
+  return {
+    "@type": "Person",
+    "@id": `${DOMAIN}/#${bildName}`,
+    name,
+    jobTitle: ohneFormat(t.beruf),
+    url: `${DOMAIN}/team-1/`,
+    ...(bildUrl && { image: bildUrl }),
+    worksFor: { "@id": `${DOMAIN}/#praxis` },
+    workLocation: { "@id": `${DOMAIN}/#praxis` },
+    knowsAbout: ["Osteopathie", "Kinderosteopathie", ...(schluessel === "anja" ? ["Physiotherapie", ...(t.fortbildungen ?? []).map(ohneFormat)] : [])],
+    alumniOf: { "@type": "EducationalOrganization", name: "Osteopathieakademie München" },
+    ...(verband && { memberOf: { "@type": "Organization", name: verband, ...(verbandUrl && { url: verbandUrl }) } }),
+  };
+}
+
 function seite(quelltext, datei, markiert = false) {
   const m = quelltext.match(/^<!--(\{[\s\S]*?\})-->\s*/);
   if (!m) throw new Error(`${datei}: JSON-Kopf fehlt`);
@@ -139,6 +175,8 @@ function seite(quelltext, datei, markiert = false) {
   const graph = [
     { "@type": "WebSite", "@id": `${DOMAIN}/#website`, url: `${DOMAIN}/`, name: "Osteopathie & Physiotherapie Stockdorf", alternateName: ["Osteopathie Stockdorf", "Praxis Bruch & Wiehl", "Osteopathie und Physiotherapie im Würmtal"], inLanguage: "de-DE", publisher: { "@id": `${DOMAIN}/#praxis` } },
     PRAXIS,
+    person("petra", "Petra Bruch", "petra-bruch"),
+    person("anja", "Anja Wiehl", "anja-wiehl"),
     {
       "@type": "WebPage",
       "@id": `${url}#seite`,
@@ -222,7 +260,7 @@ for (const datei of (await readdir("src/seiten")).filter((d) => d.endsWith(".htm
     const ziel = (markiert ? "bearbeiten/seiten/" : "") + (kopf.datei ?? (kopf.pfad === "/" ? "index.html" : `${kopf.pfad.replace(/^\/|\/$/g, "")}/index.html`));
     await mkdir(`${DIST}/${ziel}`.replace(/\/[^/]+$/, ""), { recursive: true });
     await writeFile(`${DIST}/${ziel}`, html);
-    if (!markiert && kopf.sitemap !== false) sitemap.push({ pfad: kopf.pfad, prio: kopf.pfad === "/" ? "1.0" : "0.8" });
+    if (!markiert && kopf.sitemap !== false) sitemap.push({ pfad: kopf.pfad, lastmod: zuletztGeaendert(`src/seiten/${datei}`, "src/layout.html", "inhalt/texte.json", "build.mjs") });
   }
 }
 await cp("bearbeiten", `${DIST}/bearbeiten`, { recursive: true });
@@ -242,11 +280,10 @@ await cp("src/design.mjs", `${DIST}/bearbeiten/design.js`);
 }
 
 sitemap.sort((a, b) => a.pfad.length - b.pfad.length);
-const heute = new Date().toISOString().slice(0, 10);
 await writeFile(
   `${DIST}/sitemap.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap
-    .map((s) => `  <url><loc>${DOMAIN}${s.pfad}</loc><lastmod>${heute}</lastmod><priority>${s.prio}</priority></url>`)
+    .map((s) => `  <url><loc>${DOMAIN}${s.pfad}</loc><lastmod>${s.lastmod}</lastmod></url>`)
     .join("\n")}\n</urlset>\n`,
 );
 console.log(`gebaut: ${sitemap.length} Seiten in der Sitemap → ${DIST}/`);
